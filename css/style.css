@@ -424,3 +424,39 @@ p { margin: 0; }
   .promo-badge { animation: promo-wobble 6s ease-in-out infinite; }
   @keyframes promo-wobble { 0%, 100% { transform: rotate(-8deg); } 50% { transform: rotate(-3deg) scale(1.03); } }
 }
+
+
+/* ===== New customer offer v2 (image-led) ===== */
+.promo2 { position: relative; overflow: hidden; background: var(--ink); border-top: 1px solid var(--zinc-800); border-bottom: 1px solid var(--zinc-800); }
+.promo2-media { position: relative; height: 360px; background: url("/media/corridor3d.jpg") center/cover no-repeat; }
+.promo2-media::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(5,5,5,0) 55%, var(--ink) 100%); }
+.promo2-inner { position: relative; z-index: 2; padding-top: 8px; padding-bottom: 56px; }
+.promo2-copy { max-width: 560px; }
+.promo2-eyebrow { color: var(--yellowk) !important; }
+.promo2 h2 { color: #fff; font-family: "Fraunces", Georgia, serif; font-weight: 900; font-size: clamp(2.3rem, 6vw, 3.8rem); line-height: 0.98; margin-top: 12px; }
+.promo2-hl { background: linear-gradient(90deg, var(--cyan), var(--magenta)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.promo2-prices { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 26px; }
+.promo2-price { display: flex; align-items: baseline; gap: 10px; padding: 12px 18px; border: 1px solid var(--zinc-800); border-radius: 14px; background: rgba(255,255,255,0.04); }
+.promo2-was { font-family: "Cabinet Grotesk", sans-serif; font-weight: 700; font-size: 1.25rem; color: var(--zinc-500); text-decoration: line-through; text-decoration-color: var(--magenta); text-decoration-thickness: 2px; }
+.promo2-now { font-family: "Cabinet Grotesk", sans-serif; font-weight: 900; font-size: 2.6rem; line-height: 1; color: var(--cyan); }
+.promo2-unit { font-family: "JetBrains Mono", monospace; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--zinc-400); }
+.promo2-note { margin-top: 20px; color: #e4e4e7; font-size: 1.05rem; }
+.promo2-cta { margin-top: 24px; display: flex; flex-wrap: wrap; gap: 14px; }
+.promo2-fine { margin-top: 14px; font-size: 0.8rem; color: var(--zinc-500); }
+.promo2-sticker { position: absolute; z-index: 3; top: 18px; right: 18px; width: 118px; height: 118px; border-radius: 50%; background: var(--yellowk); color: #050505; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; font-family: "JetBrains Mono", monospace; font-weight: 700; font-size: 0.72rem; line-height: 1.15; text-transform: uppercase; letter-spacing: 0.06em; box-shadow: 0 10px 30px rgba(0,0,0,0.45); transform: rotate(-10deg); }
+.promo2-sticker b { font-family: "Fraunces", Georgia, serif; font-weight: 900; font-size: 2.3rem; line-height: 1; letter-spacing: 0; margin: 2px 0; }
+.promo2-caption { position: absolute; z-index: 3; left: 18px; bottom: 54px; font-family: "JetBrains Mono", monospace; font-size: 0.72rem; color: #fff; background: rgba(5,5,5,0.65); padding: 6px 10px; border-radius: 6px; letter-spacing: 0.04em; }
+@media (min-width: 900px) {
+  .promo2 { min-height: 560px; display: flex; align-items: center; }
+  .promo2-media { position: absolute; top: 0; right: 0; bottom: 0; width: 58%; height: auto; }
+  .promo2-media::after { background: linear-gradient(90deg, var(--ink) 0%, rgba(5,5,5,0.55) 22%, rgba(5,5,5,0) 50%); }
+  .promo2-inner { width: 100%; padding-top: 72px; padding-bottom: 72px; }
+  .promo2-copy { max-width: 520px; }
+  .promo2-sticker { top: 40px; right: 48px; width: 150px; height: 150px; font-size: 0.8rem; }
+  .promo2-sticker b { font-size: 3rem; }
+  .promo2-caption { left: auto; right: 24px; bottom: 24px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .promo2-sticker { animation: promo2-wobble 6s ease-in-out infinite; }
+  @keyframes promo2-wobble { 0%, 100% { transform: rotate(-10deg); } 50% { transform: rotate(-4deg) scale(1.04); } }
+}
