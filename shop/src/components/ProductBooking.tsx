@@ -67,7 +67,7 @@ export function ProductBooking({ product, firstMonth, lastMonth }: { product: Pr
         </div>
 
         {isCustom && (
-          <div className="mt-4 space-y-3 border border-zinc-800 p-4">
+          <div className="mt-4 space-y-3 rounded-[22px] border border-zinc-800 p-4">
             <div className="grid grid-cols-2 gap-4">
               <label>
                 <span className="mono-label label">Width (cm)</span>

@@ -57,7 +57,7 @@ export function BookingCalendar({
   const selectedDay = days?.find((d) => d.date === selectedDate) ?? null;
 
   return (
-    <div className="border border-zinc-800 bg-zinc-950 p-4 sm:p-6">
+    <div className="rounded-[22px] border border-zinc-800 bg-zinc-950 p-4 sm:p-6">
       <div className="mb-4 flex items-center justify-between">
         <button
           type="button"
@@ -90,7 +90,7 @@ export function BookingCalendar({
           <div key={`b${i}`} />
         ))}
         {days === null && !error
-          ? Array.from({ length: 30 }, (_, i) => <div key={`s${i}`} className="aspect-square animate-pulse bg-zinc-900" />)
+          ? Array.from({ length: 30 }, (_, i) => <div key={`s${i}`} className="aspect-square animate-pulse rounded-[10px] bg-zinc-900" />)
           : days?.map((d) => {
               const free = Object.values(d.slots).filter((s) => s === "available").length;
               const active = selectedDate === d.date;
@@ -103,7 +103,7 @@ export function BookingCalendar({
                     setSelectedDate(d.date);
                     onChange(null);
                   }}
-                  className={`relative aspect-square border text-sm transition ${
+                  className={`relative aspect-square rounded-[10px] border text-sm transition ${
                     active
                       ? "border-cyan bg-cyan text-ink"
                       : free === 0
@@ -140,7 +140,7 @@ export function BookingCalendar({
                   type="button"
                   disabled={!available}
                   onClick={() => onChange({ date: selectedDay.date, slot })}
-                  className={`border p-4 text-left transition ${
+                  className={`rounded-[14px] border p-4 text-left transition ${
                     chosen ? "border-cyan bg-cyan text-ink" : available ? "border-zinc-700 hover:border-cyan" : "border-zinc-900 text-zinc-700"
                   }`}
                 >

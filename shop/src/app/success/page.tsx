@@ -26,7 +26,7 @@ export default async function SuccessPage({ searchParams }: { searchParams: Prom
       <p className="mono-label mb-3">Payment received</p>
       <h1 className="font-serif text-4xl font-black sm:text-5xl">You're booked in</h1>
       {booking ? (
-        <div className="mt-8 border border-zinc-800 p-6 text-left">
+        <div className="mt-8 rounded-[22px] border border-zinc-800 p-6 text-left">
           <dl className="grid gap-3 sm:grid-cols-[10rem_1fr]">
             <dt className="mono-label">Reference</dt>
             <dd className="font-mono">{booking.id.slice(0, 8).toUpperCase()}</dd>

@@ -31,7 +31,7 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
             £{PRICING.SETUP} setup + £{PRICING.PER_M2} per m². Every design can be printed at any size.
           </p>
           {PRICING.NEW_CUSTOMER && (
-            <p className="mt-3 inline-block border border-cyan px-3 py-2 font-mono text-xs uppercase tracking-widest text-cyan">
+            <p className="mt-3 inline-block rounded-full border border-cyan px-3 py-2 font-mono text-xs uppercase tracking-widest text-cyan">
               First booking: £{PRICING.NEW_CUSTOMER.SETUP} setup + £{PRICING.NEW_CUSTOMER.PER_M2} per m²
             </p>
           )}
@@ -53,14 +53,14 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
       </nav>
 
       {products.length === 0 ? (
-        <p className="border border-zinc-800 p-10 text-center text-zinc-400">
+        <p className="rounded-[22px] border border-zinc-800 p-10 text-center text-zinc-400">
           No designs here yet. <Link href="/custom" className="text-cyan underline">Print your own image</Link> instead.
         </p>
       ) : (
         <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {products.map((p) => (
             <li key={p.id}>
-              <Link href={`/${p.slug}`} className="group block border border-zinc-800 bg-zinc-950 transition hover:border-cyan">
+              <Link href={`/${p.slug}`} className="group block overflow-hidden rounded-[22px] border border-zinc-800 bg-zinc-950 transition hover:border-cyan">
                 <div className="aspect-[4/3] overflow-hidden bg-white">
                   {/* Prefer the room photo (the print on a wall); fall back to the design itself. */}
                   {(p.room_image_url ?? p.image_url) && (

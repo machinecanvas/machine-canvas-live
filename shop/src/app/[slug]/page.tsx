@@ -26,7 +26,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
           {product.room_image_url && (
             <figure>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={product.room_image_url} alt={`${product.title} printed on a wall`} className="w-full border border-zinc-800" />
+              <img src={product.room_image_url} alt={`${product.title} printed on a wall`} className="w-full overflow-hidden rounded-[22px] border border-zinc-800" />
               <figcaption className="mono-label mt-2">How it looks on your wall (illustration)</figcaption>
             </figure>
           )}

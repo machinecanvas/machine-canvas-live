@@ -105,7 +105,7 @@ export function CustomPrint({ firstMonth, lastMonth }: { firstMonth: string; las
       <div className="space-y-8">
         <section>
           <h2 className="mb-4 text-xl">Your image</h2>
-          <label className="block cursor-pointer border border-dashed border-zinc-600 p-6 text-center transition hover:border-cyan">
+          <label className="block cursor-pointer rounded-[22px] border border-dashed border-zinc-600 p-6 text-center transition hover:border-cyan">
             <input type="file" accept="image/jpeg,image/png,application/pdf" className="sr-only" onChange={(e) => onFile(e.target.files?.[0])} />
             <span className="block font-semibold">{upload ? upload.name : "Choose a file"}</span>
             <span className="font-mono text-xs text-zinc-500">JPG, PNG or PDF · max 50 MB</span>
@@ -122,7 +122,7 @@ export function CustomPrint({ firstMonth, lastMonth }: { firstMonth: string; las
                 key={c}
                 type="button"
                 onClick={() => setCategory(c)}
-                className={`border p-3 font-mono text-sm uppercase tracking-widest ${category === c ? "border-cyan bg-cyan text-ink" : "border-zinc-700"}`}
+                className={`rounded-[14px] border p-3 font-mono text-sm uppercase tracking-widest ${category === c ? "border-cyan bg-cyan text-ink" : "border-zinc-700"}`}
               >
                 {c}
               </button>
@@ -146,7 +146,7 @@ export function CustomPrint({ firstMonth, lastMonth }: { firstMonth: string; las
         </section>
 
         {upload && dpi !== null && (
-          <section className={`border p-4 text-sm ${verdict === "ok" ? "border-zinc-700" : verdict === "warn" ? "border-yellowk" : "border-magenta"}`}>
+          <section className={`rounded-[22px] border p-4 text-sm ${verdict === "ok" ? "border-zinc-700" : verdict === "warn" ? "border-yellowk" : "border-magenta"}`}>
             <p className="mono-label mb-1">Print resolution</p>
             <p>
               About <strong>{Math.round(dpi)} DPI</strong> at this size.{" "}
@@ -163,14 +163,14 @@ export function CustomPrint({ firstMonth, lastMonth }: { firstMonth: string; las
           </section>
         )}
         {upload?.mime === "application/pdf" && (
-          <p className="border border-zinc-700 p-4 text-sm text-zinc-400">We'll check your PDF's resolution by hand and contact you before the install if there's a problem.</p>
+          <p className="rounded-[22px] border border-zinc-700 p-4 text-sm text-zinc-400">We'll check your PDF's resolution by hand and contact you before the install if there's a problem.</p>
         )}
       </div>
 
       <div className="space-y-8">
         <section>
           <p className="mono-label mb-3">Preview {dimsOk ? `· ${w} × ${h} cm` : ""}</p>
-          <div className="relative w-full overflow-hidden border border-zinc-700 bg-zinc-900" style={{ aspectRatio: aspect, maxHeight: 420 }}>
+          <div className="relative w-full overflow-hidden rounded-[22px] border border-zinc-700 bg-zinc-900" style={{ aspectRatio: aspect, maxHeight: 420 }}>
             {upload?.previewUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={upload.previewUrl} alt="Your upload" className="h-full w-full object-cover" />

@@ -55,7 +55,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             </nav>
             <details className="relative lg:hidden">
               <summary className="cursor-pointer list-none font-mono text-xs uppercase tracking-widest">Menu</summary>
-              <div className="absolute right-0 mt-4 w-56 border border-zinc-800 bg-black/95 p-4">
+              <div className="absolute right-0 mt-4 w-56 rounded-[22px] border border-zinc-800 bg-black/95 p-4">
                 <Link href="/" className="block py-2 font-mono text-sm uppercase text-cyan">
                   Shop
                 </Link>
