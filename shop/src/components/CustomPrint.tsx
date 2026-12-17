@@ -26,7 +26,7 @@ function readImageSize(url: string): Promise<{ w: number; h: number }> {
 }
 
 export function CustomPrint({ firstMonth, lastMonth }: { firstMonth: string; lastMonth: string }) {
-  const [category, setCategory] = useState<Category>("wall");
+  const [category, setCategory] = useState<"wall" | "floor">("wall");
   const [width, setWidth] = useState("300");
   const [height, setHeight] = useState("250");
   const [upload, setUpload] = useState<Upload | null>(null);
@@ -117,7 +117,7 @@ export function CustomPrint({ firstMonth, lastMonth }: { firstMonth: string; las
         <section>
           <h2 className="mb-4 text-xl">Surface &amp; size</h2>
           <div className="mb-4 grid grid-cols-2 gap-2">
-            {(["wall", "floor"] as Category[]).map((c) => (
+            {(["wall", "floor"] as const).map((c) => (
               <button
                 key={c}
                 type="button"

@@ -56,7 +56,7 @@ const ProductInput = z.object({
     .max(100)
     .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, "Slug can only contain lowercase letters, numbers and dashes"),
   description: z.string().max(5000),
-  category: z.enum(["wall", "floor"]),
+  category: z.enum(["wall", "floor", "buddha"]),
   active: z.boolean(),
   sizes: z.array(Size).min(1, "Add at least one size").max(20),
   originalPath: z.string().regex(/^originals\/[0-9a-f-]{36}\.(jpg|png|webp)$/).nullable(),
