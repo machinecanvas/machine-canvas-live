@@ -460,3 +460,10 @@ p { margin: 0; }
   .promo2-sticker { animation: promo2-wobble 6s ease-in-out infinite; }
   @keyframes promo2-wobble { 0%, 100% { transform: rotate(-10deg); } 50% { transform: rotate(-4deg) scale(1.04); } }
 }
+
+/* ===== Site-wide rounded corners ===== */
+.crop-frame::before, .crop-frame::after, .crop-frame .corner-bl, .crop-frame .corner-br { display: none; }
+.card, .pricing-card, .region-card, .portfolio-item, .cs-item, .vfeature-media, .crop-frame, .ba-slider, .contact-method { border-radius: 22px; overflow: hidden; }
+.more-card video, .promo2-price { border-radius: 18px; }
+input, textarea, select, .form-field input, .form-field textarea, .form-field select, .radio-row label { border-radius: 14px; }
+.btn-print, button, .addon-chip, .filter-chip, .also-chip { border-radius: 999px; }
