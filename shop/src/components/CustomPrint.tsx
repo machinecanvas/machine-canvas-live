@@ -27,8 +27,8 @@ function readImageSize(url: string): Promise<{ w: number; h: number }> {
 
 export function CustomPrint({ firstMonth, lastMonth }: { firstMonth: string; lastMonth: string }) {
   const [category, setCategory] = useState<"wall" | "floor">("wall");
-  const [width, setWidth] = useState("300");
-  const [height, setHeight] = useState("250");
+  const [width, setWidth] = useState("");
+  const [height, setHeight] = useState("");
   const [upload, setUpload] = useState<Upload | null>(null);
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
@@ -131,11 +131,11 @@ export function CustomPrint({ firstMonth, lastMonth }: { firstMonth: string; las
           <div className="grid grid-cols-2 gap-4">
             <label>
               <span className="mono-label label">Width (cm)</span>
-              <input className="field" inputMode="numeric" type="number" min={CUSTOM_UPLOAD.MIN_CM} max={CUSTOM_UPLOAD.MAX_CM} value={width} onChange={(e) => setWidth(e.target.value)} />
+              <input className="field" inputMode="numeric" type="number" min={CUSTOM_UPLOAD.MIN_CM} max={CUSTOM_UPLOAD.MAX_CM} placeholder="0" value={width} onChange={(e) => setWidth(e.target.value)} />
             </label>
             <label>
               <span className="mono-label label">Height (cm)</span>
-              <input className="field" inputMode="numeric" type="number" min={CUSTOM_UPLOAD.MIN_CM} max={CUSTOM_UPLOAD.MAX_CM} value={height} onChange={(e) => setHeight(e.target.value)} />
+              <input className="field" inputMode="numeric" type="number" min={CUSTOM_UPLOAD.MIN_CM} max={CUSTOM_UPLOAD.MAX_CM} placeholder="0" value={height} onChange={(e) => setHeight(e.target.value)} />
             </label>
           </div>
           {price && (
