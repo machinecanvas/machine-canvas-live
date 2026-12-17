@@ -31,6 +31,10 @@
     .sound-btn{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);border:0;border-radius:999px;padding:12px 22px;font:600 15px "JetBrains Mono",monospace;background:#00E5FF;color:#0a0a0f;cursor:pointer;white-space:nowrap;box-shadow:0 6px 20px rgba(0,0,0,.4)}
     .vid-section{padding-top:130px;padding-bottom:80px;text-align:center}
     .vid-cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:28px}
+    .more-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:18px;margin-top:20px;text-align:left}
+    .more-card video{width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:14px;background:#000;display:block}
+    .more-card h3{color:#fff;font-size:1.05rem;margin:10px 0 2px}
+    .more-card p{color:#a1a1aa;font-size:.9rem;margin:0}
   </style>
 </head>
 <body>
@@ -83,6 +87,15 @@
         <a href="/contact" class="btn-print btn-cyan">Get a free mock-up &rarr;</a>
         <a href="tel:03300435570" class="btn-print btn-small" style="color:#fff;border:1px solid #444;">Call 0330 043 5570</a>
       </div>
+      <div style="margin-top:64px;">
+        <p class="mono-label text-cyan">More videos</p>
+        <h2 style="color:#fff;font-size:1.7rem;margin:10px 0 0;">See more of our work</h2>
+        <div class="more-grid">
+          <div class="more-card"><video src="/media/spaceman-bedroom-print.mp4" poster="/media/spaceman-bedroom-print-poster.jpg" controls playsinline preload="none"></video><h3>Spaceman bedroom mural</h3><p>A full-wall space scene printed in a child's bedroom.</p></div>
+          <div class="more-card"><video src="/media/relief.mp4" poster="/media/relief-poster.jpg" controls playsinline preload="none"></video><h3>3D relief printing</h3><p>Raised, textured prints you can feel.</p></div>
+          <div class="more-card"><video src="/media/print.mp4" poster="/media/print-poster.jpg" controls playsinline preload="none"></video><h3>Vivid colour, any surface</h3><p>Bold artwork printed straight onto brick and plaster.</p></div>
+        </div>
+      </div>
     </div>
   </section>
   <script>
@@ -91,6 +104,7 @@
       function sound(){ v.muted=false; v.volume=1; if(v.paused){ v.play(); } b.style.display='none'; }
       b.addEventListener('click', sound);
       v.addEventListener('volumechange', function(){ if(!v.muted) b.style.display='none'; });
+      document.querySelectorAll('video').forEach(function(x){ x.addEventListener('play', function(){ document.querySelectorAll('video').forEach(function(y){ if(y!==x && !y.paused) y.pause(); }); }); });
       var p=v.play(); if(p&&p.catch){ p.catch(function(){ b.innerHTML='&#9654; Tap to play'; }); }
     })();
   </script>
