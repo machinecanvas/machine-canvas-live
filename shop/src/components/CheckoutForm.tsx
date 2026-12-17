@@ -122,21 +122,20 @@ export function CheckoutForm({
       </section>
 
       <section className="border-t border-zinc-800 pt-6">
+        {sizeText && price && (
+          <div className="mb-4 rounded-[14px] border border-zinc-800 px-4 py-3">
+            <p className="mono-label">Your print size</p>
+            <p className="font-display text-xl font-bold">
+              {sizeText}
+              {price && <span className="ml-2 text-sm font-normal text-zinc-400">({formatM2(price.areaM2)})</span>}
+            </p>
+          </div>
+        )}
         {blockedReason ? (
           <p className="text-yellowk">{blockedReason}</p>
         ) : (
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              {sizeText && (
-                <div className="mb-4 rounded-[14px] border border-zinc-800 px-4 py-3">
-                  <p className="mono-label">Your print size</p>
-                  <p className="font-display text-xl font-bold">
-                    {sizeText}
-                    {price && <span className="ml-2 text-sm font-normal text-zinc-400">({formatM2(price.areaM2)})</span>}
-                  </p>
-                  {item?.kind === "custom" && <p className="text-xs text-zinc-500">{item.category === "floor" ? "Floor" : "Wall"} print</p>}
-                </div>
-              )}
               <p className="mono-label">Total</p>
               <p className="font-display text-3xl font-extrabold">
                 {price ? formatGBP(price.standard.pricePence) : "—"} <span className="text-sm font-normal text-zinc-400">inc. VAT &amp; installation</span>
@@ -158,7 +157,7 @@ export function CheckoutForm({
             </button>
           </div>
         )}
-        {!blockedReason && (
+        {price && (
           <div className="mt-6 rounded-[14px] border border-zinc-800 bg-zinc-900/60 px-4 py-3 text-sm text-zinc-400">
             <p className="mb-1 font-semibold text-zinc-200">What&apos;s included, and possible extras</p>
             <p>

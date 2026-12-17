@@ -197,6 +197,7 @@ export function CustomPrint({ firstMonth, lastMonth }: { firstMonth: string; las
               : null
           }
           price={price}
+          sizeSummary={dimsOk ? `${w} × ${h} cm · ${category === "floor" ? "floor" : "wall"} print` : undefined}
           blockedReason={blockedReason}
           firstMonth={firstMonth}
           lastMonth={lastMonth}
