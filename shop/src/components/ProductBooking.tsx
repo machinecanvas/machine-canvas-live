@@ -110,6 +110,7 @@ export function ProductBooking({ product, firstMonth, lastMonth }: { product: Pr
       <CheckoutForm
         item={dimsOk ? { kind: "product", productId: product.id, size: preset ? { label: preset.label } : { widthCm: w, heightCm: h } } : null}
         price={price}
+        sizeSummary={preset ? `${preset.label} · ${preset.width_cm} × ${preset.height_cm} cm` : undefined}
         blockedReason={blockedReason}
         firstMonth={firstMonth}
         lastMonth={lastMonth}
