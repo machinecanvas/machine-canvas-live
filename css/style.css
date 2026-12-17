@@ -434,7 +434,7 @@ p { margin: 0; }
 .promo2-copy { max-width: 560px; }
 .promo2-eyebrow { color: var(--yellowk) !important; }
 .promo2 h2 { color: #fff; font-family: "Fraunces", Georgia, serif; font-weight: 900; font-size: clamp(2.3rem, 6vw, 3.8rem); line-height: 0.98; margin-top: 12px; }
-.promo2-hl { background: linear-gradient(90deg, var(--cyan), var(--magenta)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.promo2-hl { color: var(--cyan); }
 .promo2-prices { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 26px; }
 .promo2-price { display: flex; align-items: baseline; gap: 10px; padding: 12px 18px; border: 1px solid var(--zinc-800); border-radius: 14px; background: rgba(255,255,255,0.04); }
 .promo2-was { font-family: "Cabinet Grotesk", sans-serif; font-weight: 700; font-size: 1.25rem; color: var(--zinc-500); text-decoration: line-through; text-decoration-color: var(--magenta); text-decoration-thickness: 2px; }
