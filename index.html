@@ -224,6 +224,31 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
   </section>
 
 
+  <!-- REVIEWS (shows automatically once /reviews.json has entries) -->
+  <section class="reviews-strip" id="reviews" hidden aria-labelledby="reviews-title">
+    <div class="container">
+      <p class="mono-label reviews-eyebrow">Google reviews</p>
+      <h2 id="reviews-title">What our customers say</h2>
+      <div class="reviews-grid" id="reviews-grid"></div>
+    </div>
+  </section>
+  <script>
+  (function(){
+    fetch('/reviews.json',{cache:'no-cache'}).then(function(r){return r.ok?r.json():[]}).then(function(list){
+      if(!Array.isArray(list)||!list.length) return;
+      var g=document.getElementById('reviews-grid');
+      list.slice(0,6).forEach(function(v){
+        var c=document.createElement('figure'); c.className='review-card';
+        var st=document.createElement('div'); st.className='review-stars'; st.textContent='\u2605'.repeat(Math.max(1,Math.min(5,v.stars||5)));
+        var q=document.createElement('blockquote'); q.textContent=v.text||'';
+        var w=document.createElement('figcaption'); w.textContent=(v.name||'')+(v.job?' \u00b7 '+v.job:'');
+        c.appendChild(st); c.appendChild(q); c.appendChild(w); g.appendChild(c);
+      });
+      document.getElementById('reviews').hidden=false;
+    }).catch(function(){});
+  })();
+  </script>
+
   <!-- NEW CUSTOMER OFFER -->
   <section class="promo2" aria-labelledby="promo-title">
     <div class="promo2-media" role="img" aria-label="3D corridor illusion printed straight onto a brick wall">
