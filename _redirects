@@ -45,3 +45,7 @@
 /blog-rss.xml       /.netlify/functions/blog-rss         200
 /opinly-webhook     /.netlify/functions/opinly-webhook   200
 /blog/*             /blog-post.html?slug=:splat          200
+/locations/preston.html   /locations/preston   301
+/locations/southport.html   /locations/southport   301
+/locations/poulton-cleveleys-fleetwood.html   /locations/poulton-cleveleys-fleetwood   301
+/locations/lancaster-morecambe.html   /locations/lancaster-morecambe   301
