@@ -1,3 +1,5 @@
+/infrastructure-public-realm        /commercial/infrastructure-public-realm  301
+/infrastructure-public-realm.html   /commercial/infrastructure-public-realm  301
 # Canonical URL enforcement — permanently redirect .html versions to the
 # extensionless canonical URL declared in each page's <link rel="canonical">.
 # These are explicit (rather than relying on a dashboard "Pretty URLs"
