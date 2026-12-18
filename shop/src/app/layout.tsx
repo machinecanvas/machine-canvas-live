@@ -16,6 +16,7 @@ const NAV = [
   ["Commercial", "/commercial"],
   ["Pricing", "/pricing"],
   ["Portfolio", "/portfolio"],
+  ["Videos", "/video"],
   ["FAQ", "/faq"],
   ["Blog", "/blog"],
   ["Contact", "/contact"],
