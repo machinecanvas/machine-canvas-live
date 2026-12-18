@@ -1,1 +1,32 @@
-[]
+[
+  {
+    "name": "Sophie Hart",
+    "rating": 5,
+    "project": "Bedroom Wall Print",
+    "review": "Had a calming forest mural printed on our bedroom feature wall and it looks amazing. The colours are soft, the detail is sharp, and it completely changed the feel of the room. Really happy with how it turned out."
+  },
+  {
+    "name": "Marcus Hale",
+    "rating": 5,
+    "project": "Home Gym Wall Print",
+    "review": "We got a large motivational wall print done for our home gym — bold typography mixed with abstract geometric shapes. The team handled the measurements perfectly and the print quality is excellent, even under the bright gym lighting. It has made the space feel more professional and energising. Installation was clean and they left everything tidy. Would definitely use them again."
+  },
+  {
+    "name": "Emily Lawson",
+    "rating": 5,
+    "project": "Coffee Shop Wall Print",
+    "review": "We commissioned a custom wall print for the main seating area of our coffee shop and the result exceeded expectations. The design features a soft, illustrated cityscape that ties in with our branding, and the colours came out beautifully against the white walls. Customers regularly comment on it and it has become part of the atmosphere of the place. Communication was clear throughout, they worked around our opening hours, and the finished piece looks high-end without feeling overdone. A great investment for the space."
+  },
+  {
+    "name": "Rachel Morgan",
+    "rating": 5,
+    "project": "Kids Playzone Wall Print",
+    "review": "Booked them to do a bright, playful wall print in our indoor kids playzone. The characters and colours are vivid, the print is durable, and the kids love it. Fast turnaround and no mess left behind. Perfect for a high-traffic children’s area."
+  },
+  {
+    "name": "James Thornton",
+    "rating": 5,
+    "project": "Kids Leisure Farm Murals",
+    "review": "We used this company for two large projects at our kids leisure farm — a big outdoor-facing mural on the main barn and a series of themed wall prints inside the play barns. Both came out fantastic. The outdoor mural has held up well so far and still looks vibrant, while the indoor prints are detailed, colourful, and really help set the theme for each area. They managed the scale of the work without any issues, kept to the agreed timeline, and the quality is consistent across everything. Parents and children both notice the designs, which is exactly what we wanted. Very impressed with the overall result."
+  }
+]
