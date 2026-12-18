@@ -467,3 +467,18 @@ p { margin: 0; }
 .more-card video, .promo2-price { border-radius: 18px; }
 input, textarea, select, .form-field input, .form-field textarea, .form-field select, .radio-row label { border-radius: 14px; }
 .btn-print, button, .addon-chip, .filter-chip, .also-chip { border-radius: 999px; }
+
+/* Hero split: copy + vertical print video */
+.hero-split { display: grid; grid-template-columns: 1fr; gap: 32px; align-items: center; }
+@media (min-width: 960px) { .hero-split { grid-template-columns: minmax(0,1fr) 300px; gap: 48px; } }
+.hero .hero-copy h1 { font-size: clamp(2.3rem, 5.4vw, 4.3rem); }
+.hero .hero-copy h1 .text-cyan { display: block; font-size: 0.72em; margin-top: 0.12em; }
+.hero-video { position: relative; width: 100%; max-width: 300px; margin: 0 auto; }
+.hero-video video { display: block; width: 100%; aspect-ratio: 9/16; object-fit: cover; border-radius: 30px; border: 3px solid rgba(255,255,255,0.85); box-shadow: 0 24px 60px rgba(0,0,0,0.6); background: #111; }
+.hero-video-link { display: block; text-align: center; margin-top: 12px; color: #e4e4e7; font-size: 0.9rem; text-decoration: none; }
+.hero-video-link:hover { color: #22d3ee; }
+@media (max-width: 959px) { .hero-video { max-width: 240px; } }
+/* Trust strip */
+.trust-strip { background: #fafaf7; color: #18181b; border-bottom: 1px solid #e4e4e7; }
+.trust-strip-inner { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 28px; padding-top: 16px; padding-bottom: 16px; font-weight: 700; font-size: 0.95rem; }
+.trust-strip-inner span { white-space: nowrap; }
