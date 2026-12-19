@@ -29,6 +29,24 @@ export const BOOKING = {
   MAX_AREA_M2_PER_SLOT: 15,
 };
 
+// Slots that can never be booked, by weekday (0 = Sunday … 6 = Saturday).
+// Monday, Wednesday and Friday mornings are kept free for medical appointments.
+export const WEEKLY_BLOCKS: Partial<Record<number, Slot[]>> = {
+  1: ["morning"],
+  3: ["morning"],
+  5: ["morning"],
+};
+
+// England and Wales bank holidays plus Christmas and Boxing Day, blocked all day.
+// The live GOV.UK list is also checked; this is the fallback.
+export const HOLIDAYS = [
+  "2026-12-25", "2026-12-26", "2026-12-28",
+  "2027-01-01", "2027-03-26", "2027-03-29", "2027-05-03", "2027-05-31", "2027-08-30",
+  "2027-12-25", "2027-12-26", "2027-12-27", "2027-12-28",
+  "2028-01-03", "2028-04-14", "2028-04-17", "2028-05-01", "2028-05-29", "2028-08-28",
+  "2028-12-25", "2028-12-26",
+];
+
 export const CUSTOM_UPLOAD = {
   MAX_BYTES: 50 * 1024 * 1024,
   MIME_TYPES: ["image/jpeg", "image/png", "application/pdf"],
