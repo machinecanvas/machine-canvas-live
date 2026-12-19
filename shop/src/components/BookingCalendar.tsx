@@ -220,6 +220,7 @@ function MonthGrid({ firstMonth, lastMonth, value, onChange, refreshKey = 0 }: P
                   }`}
                 >
                   <span className="block font-semibold">{SLOTS[slot].label}</span>
+                  <span className="block text-xs opacity-80">{SLOTS[slot].start}–{SLOTS[slot].end}</span>
                   {!available && <span className="text-xs text-zinc-400">Unavailable</span>}
                 </button>
               );
@@ -228,6 +229,13 @@ function MonthGrid({ firstMonth, lastMonth, value, onChange, refreshKey = 0 }: P
           <p className="mt-3 text-sm text-zinc-300">We’ll confirm your start time after booking.</p>
         </div>
       )}
+      <p className="mt-4 rounded-[14px] border border-zinc-800 p-3 text-sm text-zinc-300">
+        Commercial or trade customer?{" "}
+        <a className="text-cyan underline" href="/contact?project=commercial&hours=overnight">
+          Request an evening or overnight installation
+        </a>{" "}
+        so your premises stay open during trading hours.
+      </p>
     </div>
   );
 }

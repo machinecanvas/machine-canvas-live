@@ -4,10 +4,10 @@ Online shop and booking system for machinecanvas-wallandfloorprinting.com. Custo
 
 ## How it fits with the main site
 
-The main site is static HTML on Netlify. The shop is a separate Next.js app in this `shop/` folder, deployed on **Vercel** with `basePath: "/shop"`. Netlify proxies `/shop/*` to Vercel (see `_redirects` in the repo root), so customers stay on `machinecanvas-wallandfloorprinting.com/shop`. The main site's pages link to it from the nav and footer.
+The main site is static HTML on Netlify. The shop is a separate Next.js app in this `shop/` folder, deployed as a **second Netlify site** (base directory `shop`) with `basePath: "/shop"`. The main Netlify site proxies `/shop/*` to it (see `_redirects` in the repo root), so customers stay on `machinecanvas-wallandfloorprinting.com/shop`. The main site's pages link to it from the nav and footer.
 
 ```
-Browser ──> Netlify (static site) ──/shop/*──> Vercel (this app) ──> Supabase (DB, storage, auth)
+Browser ──> Netlify (static site) ──/shop/*──> Netlify shop site (this app) ──> Supabase (DB, storage, auth)
                                                                  ├─> Stripe Checkout + webhook
                                                                  ├─> Google Calendar (service account)
                                                                  └─> Resend (emails)
@@ -20,7 +20,7 @@ Browser ──> Netlify (static site) ──/shop/*──> Vercel (this app) ─
 | `/shop/custom` | Upload your own image, live price, DPI check, checkout |
 | `/shop/admin` | Owner admin (email code sign-in, allow-listed emails only) |
 | `/shop/api/stripe/webhook` | Stripe webhook |
-| `/shop/api/cron/expire-holds` | Releases lapsed slot holds (Vercel Cron) |
+| `/shop/api/cron/expire-holds` | Releases lapsed slot holds (Netlify scheduled function) |
 
 Key files: `src/config.ts` (prices, slot times, notice period, limits), `src/lib/pricing.ts` (custom print price and new-customer discount), `src/lib/booking.ts` (hold → checkout → payment → calendar/email → cancel/refund), `supabase/migrations/0001_shop.sql` (schema).
 
@@ -71,16 +71,17 @@ Any event in this calendar blocks the slots it overlaps (e.g. a 10:00–11:00 de
 1. Add and verify `machinecanvas-wallandfloorprinting.com` under **Domains** by adding the DNS records it shows at your DNS provider.
 2. Create an API key → `RESEND_API_KEY`. Set `EMAIL_FROM` to an address on the verified domain.
 
-### 5. Vercel
+### 5. Netlify (shop site)
 
-1. **Add New → Project** → import `machinecanvas/machine-canvas-live` → set **Root Directory** to `shop`. The framework is detected as Next.js.
-2. Add every variable from `.env.example` under **Settings → Environment Variables** (Production, and Preview with test keys).
-3. Deploy. Note the production domain (e.g. `machine-canvas-shop.vercel.app`).
-4. **Cron:** `vercel.json` runs `/shop/api/cron/expire-holds` once a day (03:00 UTC), which is all the free Hobby plan allows. That's fine: lapsed holds already show as free in the calendar straight away, and they're also released when someone books the same slot or when Stripe expires the checkout (~30 minutes). On a Pro plan you can change the schedule to `* * * * *` to also expire lapsed Stripe checkouts after 10 minutes.
+1. In Netlify, **Add new project → Import an existing project → GitHub** → `machinecanvas/machine-canvas-live`.
+2. Set **Base directory** to `shop`. Netlify reads `shop/netlify.toml` (build `npm run build`, publish `.next`) and applies its Next.js adapter automatically.
+3. Add every variable from `.env.example` under **Site configuration → Environment variables**, scoped to Builds, Functions and Runtime. Use test keys for Deploy Previews.
+4. Deploy and note the site's `*.netlify.app` domain.
+5. **Scheduled job:** `netlify/functions/expire-holds.mts` calls `/shop/api/cron/expire-holds` every 10 minutes with `CRON_SECRET`. Lapsed holds also show as free straight away and are released when someone books the same slot or Stripe expires the checkout.
 
-### 6. Connect the main site (Netlify)
+### 6. Connect the main site
 
-In `_redirects` at the repo root, replace `REPLACE-WITH-VERCEL-DOMAIN.invalid` (two lines) with the Vercel production domain from step 5, then deploy to Netlify. The nav "Shop" links only work once this is done, so **merge the whole change after the Vercel deploy is up.**
+In `_redirects` at the repo root, the two `/shop` lines point at the shop site's `*.netlify.app` domain, so customers stay on `machinecanvas-wallandfloorprinting.com/shop`.
 
 ### Environment variables
 
@@ -105,7 +106,7 @@ Every print, shop designs and custom uploads alike, is priced by area: **£197 s
 
 ## Postcode checkout
 
-Set `GOOGLE_ROUTES_API_KEY` in the **shop** Vercel project under Settings → Environment Variables. Use a server key restricted to the enabled Google Routes API, with billing and an appropriate quota configured. Keep this separate from the optional browser Places key. Redeploy the preview after setting the variable. Use test Stripe and a test database for end-to-end checks.
+Set `ROUTES_API` (or `GOOGLE_ROUTES_API_KEY`) on the **shop** Netlify site under Site configuration → Environment variables, scoped to Functions and Runtime. Use a server key restricted to the Google Routes API, with billing and a sensible quota. Keep it separate from the browser Places key. Redeploy after setting it, and use test Stripe and a test database for end-to-end checks.
 
 The setup endpoint checks a GB postcode using Postcodes.io and requests a driving route from St Annes station (FY8 2JE) to the postcode centre and back. Both legs are added before rounding the fuel amount once to the nearest pound. The quote and checkout independently calculate setup, so budget for two route requests per completed checkout as well as quote-only requests. No customer name, street address or contact details are sent for routing. The checkout uses the final line of the saved installation address and rejects a changed total before reserving a slot. Failed lookups prevent payment.
 
