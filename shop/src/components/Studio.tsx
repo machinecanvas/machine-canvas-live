@@ -72,7 +72,7 @@ export function Studio(props: { firstMonth: string; lastMonth: string }) {
         : !fit
           ? "Choose an image size that fits the surface."
           : !validDimensions(aw, ah)
-            ? "Each print side must be between 20 and 2,000 cm."
+            ? "Prints can be up to 4 m high (any width), and at least 20 cm each way."
             : price.overMaxArea
               ? "Over " + BOOKING.MAX_AREA_M2_PER_SLOT + " m²? Contact us for a site survey."
               : !validPlane(corners)

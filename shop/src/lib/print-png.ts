@@ -21,7 +21,8 @@ function chunk(name: string, bytes: Uint8Array) {
 export function targetPixels(cm: number, ppi: number) {
   return Math.round((cm * ppi) / 2.54);
 }
-export async function printPng(image: ImageBitmap, w: number, h: number, ppi: number, progress: (n: number) => void) {
+/** Write a PNG of w × h px. For a panel of a wider print, fullW is the whole print's width and x0 the panel's left edge in px. */
+export async function printPng(image: ImageBitmap, w: number, h: number, ppi: number, progress: (n: number) => void, x0 = 0, fullW = w) {
   if (w * h > 300e6 || Math.max(w, h) > 60000)
     throw Error("For this size, choose a lower resolution or prepare the original in your RIP.");
   const ppm = Math.round(ppi / 0.0254);
@@ -54,7 +55,7 @@ export async function printPng(image: ImageBitmap, w: number, h: number, ppi: nu
       for (let x = 0; x < w; x += c.width) {
         const cols = Math.min(c.width, w - x);
         ctx.clearRect(0, 0, c.width, c.height);
-        ctx.drawImage(image, -x, -y, w, h);
+        ctx.drawImage(image, -(x + x0), -y, fullW, h);
         const data = ctx.getImageData(0, 0, cols, lines).data;
         for (let j = 0; j < lines; j++) band.set(data.subarray(j * cols * 4, (j + 1) * cols * 4), j * stride + 1 + 4 * x);
       }

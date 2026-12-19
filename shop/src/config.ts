@@ -53,7 +53,8 @@ export const CUSTOM_UPLOAD = {
   WARN_DPI: 100,
   BLOCK_DPI: 50,
   MIN_CM: 20,
-  MAX_CM: 2000,
+  MAX_WIDTH_CM: 10000, // any practical width: wide prints are split into panels
+  MAX_HEIGHT_CM: 400, // the printer reaches 4 m high
 };
 
 export const BUSINESS = {

@@ -35,7 +35,7 @@ export function ProductBooking({ product, firstMonth, lastMonth }: { product: Pr
   }
 
   let blockedReason: string | null = null;
-  if (!dimsOk) blockedReason = `Enter a width and height between ${CUSTOM_UPLOAD.MIN_CM} and ${CUSTOM_UPLOAD.MAX_CM} cm.`;
+  if (!dimsOk) blockedReason = `Enter a width of at least ${CUSTOM_UPLOAD.MIN_CM} cm and a height between ${CUSTOM_UPLOAD.MIN_CM} and ${CUSTOM_UPLOAD.MAX_HEIGHT_CM} cm (4 m).`;
   else if (price?.overMaxArea)
     blockedReason = `Prints over ${BOOKING.MAX_AREA_M2_PER_SLOT} m² need a site visit. Please contact us at ${BUSINESS.contactEmail} for a quote.`;
 
@@ -76,7 +76,7 @@ export function ProductBooking({ product, firstMonth, lastMonth }: { product: Pr
                   inputMode="numeric"
                   type="number"
                   min={CUSTOM_UPLOAD.MIN_CM}
-                  max={CUSTOM_UPLOAD.MAX_CM}
+                  max={CUSTOM_UPLOAD.MAX_WIDTH_CM}
                   value={width}
                   onChange={(e) => onWidth(e.target.value)}
                 />
@@ -88,7 +88,7 @@ export function ProductBooking({ product, firstMonth, lastMonth }: { product: Pr
                   inputMode="numeric"
                   type="number"
                   min={CUSTOM_UPLOAD.MIN_CM}
-                  max={CUSTOM_UPLOAD.MAX_CM}
+                  max={CUSTOM_UPLOAD.MAX_HEIGHT_CM}
                   value={height}
                   onChange={(e) => onHeight(e.target.value)}
                 />
