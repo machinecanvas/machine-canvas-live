@@ -22,10 +22,28 @@ async function postcodePoint(code: string) {
 }
 
 async function returnMetres(code: string) {
-  const key = process.env.ROUTES_API?.trim() || process.env.GOOGLE_ROUTES_API_KEY?.trim();
-  if (!key) throw new Error("Missing Google Routes configuration");
   if (code === BASE) return 0;
   const stop = await postcodePoint(code);
+  const key = process.env.ROUTES_API?.trim() || process.env.GOOGLE_ROUTES_API_KEY?.trim();
+  if (key) return directMetres(key, stop);
+  // Otherwise ask the main site's route-distance function, which holds the key.
+  const proxy = process.env.ROUTES_PROXY_URL?.trim();
+  const secret = process.env.ROUTES_PROXY_SECRET?.trim();
+  if (!proxy || !secret) throw new Error("Missing Google Routes configuration");
+  const res = await fetch(proxy, {
+    method: "POST", cache: "no-store", signal: AbortSignal.timeout(10000),
+    headers: { "Content-Type": "application/json", Authorization: "Bearer " + secret },
+    body: JSON.stringify({ lat: stop.location.latLng.latitude, lng: stop.location.latLng.longitude }),
+  });
+  if (!res.ok) throw new Error("Routing unavailable");
+  const { metres } = await res.json();
+  if (!Number.isSafeInteger(metres) || metres <= 0) throw new Error("Empty route");
+  return metres;
+}
+
+type Stop = Awaited<ReturnType<typeof postcodePoint>>;
+
+async function directMetres(key: string, stop: Stop) {
   const origin = { address: BASE + ", United Kingdom" };
   const response = await fetch("https://routes.googleapis.com/directions/v2:computeRoutes", {
     method: "POST", cache: "no-store", signal: AbortSignal.timeout(8000),
