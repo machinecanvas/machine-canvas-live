@@ -143,9 +143,9 @@ p { margin: 0; }
 }
 .site-header .container { height: 64px; display: flex; align-items: center; justify-content: space-between; }
 .logo-link img { height: 48px; width: auto; }
-.desktop-nav { display: none; align-items: center; gap: 28px; }
-@media (min-width: 1024px) { .desktop-nav { display: flex; } }
-.desktop-nav a { font-family: "JetBrains Mono", monospace; font-size: 0.7rem; letter-spacing: 0.18em; text-transform: uppercase; color: rgba(255,255,255,0.9); }
+.desktop-nav { display: none; align-items: center; gap: clamp(14px, 1.5vw, 28px); }
+@media (min-width: 1280px) { .desktop-nav { display: flex; } }
+.desktop-nav a { font-family: "JetBrains Mono", monospace; font-size: 0.7rem; letter-spacing: 0.18em; text-transform: uppercase; color: rgba(255,255,255,0.9); white-space: nowrap; }
 .desktop-nav a:hover { color: var(--cyan); }
 .header-actions { display: flex; align-items: center; gap: 12px; }
 .header-cta { display: none; }
@@ -154,14 +154,14 @@ p { margin: 0; }
 /* mobile nav — pure CSS checkbox toggle, no JS required */
 .nav-toggle-checkbox { display: none; }
 .nav-toggle-label { display: flex; cursor: pointer; color: #fff; }
-@media (min-width: 1024px) { .nav-toggle-label { display: none; } }
+@media (min-width: 1280px) { .nav-toggle-label { display: none; } }
 .mobile-nav {
   display: none; background: rgba(0,0,0,0.97); backdrop-filter: blur(16px);
   border-top: 1px solid var(--zinc-800); padding: 24px 20px;
 }
 .mobile-nav a { display: block; font-family: "JetBrains Mono", monospace; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.1em; color: #fff; padding: 10px 0; }
-.nav-toggle-checkbox:checked ~ .mobile-nav { display: block; }
-@media (min-width: 1024px) { .mobile-nav { display: none !important; } }
+.nav-toggle-checkbox:checked ~ .mobile-nav, header:has(.nav-toggle-checkbox:checked) .mobile-nav { display: block; }
+@media (min-width: 1280px) { .mobile-nav { display: none !important; } }
 .icon { width: 24px; height: 24px; }
 
 /* ---- Hero ---- */
@@ -656,3 +656,4 @@ input, textarea, select, .form-field input, .form-field textarea, .form-field se
   .reviews-strip .review-card:hover { border-color:#b6c6d4; box-shadow:0 9px 16px -9px #14243a42; }
 }
 @media (prefers-reduced-motion:reduce){ .mc-home .work-track {scroll-behavior:auto;} }
+@media (min-width: 1280px) { .desktop-nav a { letter-spacing: 0.1em; } .header-actions .btn-print { white-space: nowrap; padding-left: 16px; padding-right: 16px; } }

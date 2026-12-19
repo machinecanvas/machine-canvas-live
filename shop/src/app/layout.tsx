@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 };
 
 // Links back to the main (static) site use absolute URLs so they work both
-// behind the Netlify proxy and on the Vercel preview domain.
+// behind the main-site proxy and on the shop's own Netlify domain.
 const NAV = [
   ["Home", "/"],
   ["Commercial", "/commercial"],
@@ -52,6 +52,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               ))}
               <Link href="/" className="font-mono text-[0.7rem] uppercase tracking-[0.18em] text-cyan">
                 Shop
+              </Link>
+              <Link href="/custom" className="font-mono text-[0.7rem] uppercase tracking-[0.18em] text-white/90 hover:text-cyan">
+                Wall Prep Studio
               </Link>
             </nav>
             <details className="relative lg:hidden">
