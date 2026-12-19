@@ -59,7 +59,7 @@ export function ProductBooking({ product, firstMonth, lastMonth }: { product: Pr
                 <input type="radio" name="size" value={o.key} checked={o.key === sizeLabel} onChange={() => setSizeLabel(o.key)} className="sr-only" />
                 <span className="block font-semibold">{o.label}</span>
                 <span className="font-mono text-xs text-zinc-400">
-                  {q ? `${o.w} × ${o.h} cm · ${formatGBP(q.standard.pricePence)}` : "Bigger or smaller: enter your own size"}
+                  {q ? `${o.w} × ${o.h} cm · from ${formatGBP(q.standard.pricePence)}` : "Bigger or smaller: enter your own size"}
                 </span>
               </label>
             );

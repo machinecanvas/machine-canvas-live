@@ -7,7 +7,7 @@ export type Slot = "morning" | "evening";
 export const CATEGORIES: Category[] = ["wall", "floor", "buddha"];
 
 // Every print (shop designs and custom uploads) is priced the same way,
-// VAT included: a setup fee plus a rate per m² of print area. Walls and
+// with a base setup fee plus a rate per m² of print area. Walls and
 // floors are priced the same. A customer's first booking (no earlier paid
 // booking with the same email or phone) gets the NEW_CUSTOMER rates instead.
 export const PRICING = {

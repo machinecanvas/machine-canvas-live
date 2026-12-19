@@ -1,0 +1,68 @@
+import { beforeEach, it, expect, vi } from "vitest";
+import { startCheckout, type CheckoutInput } from "./booking";
+
+const mock = vi.hoisted(() => ({
+  setup: vi.fn(), hold: vi.fn(), stripe: vi.fn(), returning: false,
+}));
+vi.mock("server-only", () => ({}));
+vi.mock("./setup", () => ({ setupFor: mock.setup }));
+vi.mock("./availability", () => ({ isSlotAvailable: async () => true }));
+vi.mock("./dates", () => ({ isBookableDate: () => true, formatLongDate: () => "Friday", slotLabel: () => "AM" }));
+vi.mock("./env", () => ({ shopUrl: (s: string) => "https://example.org/shop" + s }));
+vi.mock("./uploads", () => ({ inspectUpload: async () => ({}), uploadDpi: () => ({verdict: "ok"}) }));
+vi.mock("./gcal", () => ({}));
+vi.mock("./email", () => ({}));
+vi.mock("./stripe", () => ({stripe: () => ({checkout: {sessions: {create: mock.stripe}}})}));
+vi.mock("./supabase/admin", () => ({
+  supabaseAdmin: () => ({
+    from: () => {
+      const q = {
+        select: () => q, eq: () => q, update: () => q, lt: () => q, limit: () => ({data: []}),
+        maybeSingle: () => ({ data: {id:"a",title:"Coast",category:"wall",size_options:[{label:"Large",width_cm:150,height_cm:200}]}}),
+      };
+      return q;
+    },
+    rpc: (name: string, args: unknown) => name === "is_returning_customer" ? {data:mock.returning} : mock.hold(args),
+  }),
+}));
+
+const order: CheckoutInput = {
+  item: { kind: "product", productId: "a", size: { label: "Large" } },
+  customer: {name:"Test",email:"customer@example.org",phone:"07000000000",address:"1 Example Street\nManchester\nm11ae"},
+  date:"2030-01-01", slot:"morning", lacquer:true, expectedStandard:56820, expectedFirst:38020,
+};
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  mock.returning = false;
+  mock.setup.mockResolvedValue({standard:23400,first:18700,lacquerRate:1440,perM2:true});
+  mock.hold.mockResolvedValue({data:"test-id"});
+  mock.stripe.mockResolvedValue({id:"cs_test",url:"https://example.org/test"});
+});
+
+it("holds and charges the same discounted amount including lacquer", async () => {
+  await startCheckout(order);
+  expect(mock.setup).toHaveBeenCalledWith("M1 1AE");
+  expect(mock.hold).toHaveBeenCalledWith(expect.objectContaining({p_amount_pence:38020,p_discount_pence:18800,p_size_label:"Large · Protective lacquer"}));
+  const session = mock.stripe.mock.calls[0][0];
+  expect(session.line_items[0].price_data.unit_amount).toBe(38020);
+  expect(session.metadata.lacquer).toBe("yes");
+  expect(JSON.stringify(session)).not.toMatch(/mileage|fuel|VAT|FY8 2JE/i);
+});
+
+it("charges the standard price on an uncoated returning custom upload", async () => {
+  mock.returning = true;
+  await startCheckout({...order, item:{kind:"custom",category:"floor",uploadPath:"test",widthCm:150,heightCm:200,acceptLowRes:false},
+    lacquer:false,expectedFirst:33700,expectedStandard:52500});
+  expect(mock.hold).toHaveBeenCalledWith(expect.objectContaining({p_amount_pence:52500,p_size_label:null}));
+  expect(mock.stripe.mock.calls[0][0].line_items[0].price_data.unit_amount).toBe(52500);
+});
+
+it("rejects changed prices, invalid addresses and routing outages before a hold or Stripe session", async () => {
+  await expect(startCheckout({...order, expectedFirst:1})).rejects.toThrow("quote has changed");
+  await expect(startCheckout({...order, customer:{...order.customer,address:"Missing postcode"}})).rejects.toThrow("full installation");
+  mock.setup.mockRejectedValueOnce(new Error("offline"));
+  await expect(startCheckout(order)).rejects.toThrow("verify");
+  expect(mock.stripe).not.toHaveBeenCalled();
+  expect(mock.hold).not.toHaveBeenCalled();
+});

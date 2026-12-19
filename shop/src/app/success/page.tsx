@@ -37,7 +37,7 @@ export default async function SuccessPage({ searchParams }: { searchParams: Prom
             <dt className="mono-label">Address</dt>
             <dd className="whitespace-pre-line">{booking.install_address}</dd>
             <dt className="mono-label">Paid</dt>
-            <dd>{formatGBP(booking.amount_pence)} inc. VAT</dd>
+            <dd>{formatGBP(booking.amount_pence)}</dd>
           </dl>
         </div>
       ) : null}

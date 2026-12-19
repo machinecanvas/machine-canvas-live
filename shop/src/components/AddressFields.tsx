@@ -50,11 +50,10 @@ function loadPlaces(): Promise<PlacesLib | null> {
   return placesPromise;
 }
 
-export function AddressFields() {
+export function AddressFields({ postcode, setPostcode }: { postcode: string; setPostcode: (value: string) => void }) {
   const [line1, setLine1] = useState("");
   const [line2, setLine2] = useState("");
   const [town, setTown] = useState("");
-  const [postcode, setPostcode] = useState("");
   const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
@@ -192,7 +191,7 @@ export function AddressFields() {
       </label>
 
       <label>
-        <span className="mono-label label">Postcode</span>
+        <span className="mono-label label">Installation postcode</span>
         <input
           required
           maxLength={10}
@@ -203,6 +202,7 @@ export function AddressFields() {
           value={postcode}
           onChange={(e) => setPostcode(e.target.value)}
         />
+        <span className="mt-1 block text-xs text-zinc-400">We use Postcodes.io and Google Maps to calculate your setup fee.</span>
         {postcodeBad && <span className="mt-1 block text-xs text-magenta">Please check your postcode.</span>}
       </label>
     </fieldset>

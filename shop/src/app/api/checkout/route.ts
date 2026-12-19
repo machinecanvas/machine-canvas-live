@@ -25,6 +25,9 @@ const Item = z.discriminatedUnion("kind", [
 
 const Body = z.object({
   item: Item,
+  lacquer: z.boolean(),
+  expectedStandard: z.number().int().positive(),
+  expectedFirst: z.number().int().positive().nullable(),
   date: z.string().regex(DATE_RE),
   slot: z.enum(["morning", "evening"]),
   customer: z.object({

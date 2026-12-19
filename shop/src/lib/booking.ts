@@ -1,4 +1,6 @@
 import "server-only";
+import { normalisePostcode, installationPrice } from "@/lib/installation";
+import { setupFor } from "@/lib/setup";
 import type Stripe from "stripe";
 import { BOOKING, type Category, type Slot } from "@/config";
 import { supabaseAdmin } from "@/lib/supabase/admin";
@@ -6,7 +8,7 @@ import { stripe } from "@/lib/stripe";
 import { env, shopUrl } from "@/lib/env";
 import { isSlotAvailable } from "@/lib/availability";
 import { formatLongDate, isBookableDate, slotLabel, slotWindow } from "@/lib/dates";
-import { formatGBP, newCustomerDiscount, quote, validDimensions, type Quote } from "@/lib/pricing";
+import { formatGBP, quote, validDimensions, type Quote } from "@/lib/pricing";
 import { inspectUpload, signedDownloadUrl, uploadDpi } from "@/lib/uploads";
 import { createEvent, deleteEvent } from "@/lib/gcal";
 import { sendBookingEmails, sendConflictEmails } from "@/lib/email";
@@ -16,6 +18,9 @@ import type { Booking, Product } from "@/lib/types";
 export class BookingError extends Error {}
 
 export type CheckoutInput = {
+  lacquer: boolean;
+  expectedStandard: number;
+  expectedFirst: number | null;
   item:
     | { kind: "product"; productId: string; size: { label: string } | { widthCm: number; heightCm: number } }
     | { kind: "custom"; uploadPath: string; category: Category; widthCm: number; heightCm: number; acceptLowRes: boolean };
@@ -125,6 +130,19 @@ export async function startCheckout(input: CheckoutInput): Promise<string> {
   }
   if (!isBookableDate(input.date)) throw new BookingError("That date can't be booked. Please choose another.");
 
+  const lines = input.customer.address.trim().split(/\r?\n/);
+  const postcode = normalisePostcode(lines.pop() ?? "");
+  if (!postcode || lines.filter(line => line.trim()).length < 2) {
+    throw new BookingError("Please enter the full installation address and postcode.");
+  }
+  const setup = await setupFor(postcode).catch(() => {
+    throw new BookingError("We couldn’t verify the installation postcode. Check it and try again.");
+  });
+  const totals = installationPrice(item.price, setup, input.lacquer);
+  if (input.expectedStandard !== totals.standard.pricePence || input.expectedFirst !== (totals.first?.pricePence ?? null)) {
+    throw new BookingError("Your quote has changed. Please review the refreshed total before continuing.");
+  }
+
   await expireStaleHolds({ date: input.date, slot: input.slot });
   if (!(await isSlotAvailable(input.date, input.slot))) {
     throw new BookingError("Sorry, that slot has just been taken. Please choose another.");
@@ -133,21 +151,21 @@ export async function startCheckout(input: CheckoutInput): Promise<string> {
   const db = supabaseAdmin();
 
   // First booking for this email/phone gets the new-customer rates.
-  const fullPence = item.price.standard.pricePence;
+  const fullPence = totals.standard.pricePence;
   let discountPence = 0;
-  if (item.price.newCustomer) {
+  if (totals.first) {
     const { data: returning, error: rcErr } = await db.rpc("is_returning_customer", {
       p_email: input.customer.email,
       p_phone: input.customer.phone,
     });
     if (rcErr) throw rcErr;
-    if (returning !== true) discountPence = newCustomerDiscount(item.price);
+    if (returning !== true) discountPence = fullPence - totals.first.pricePence;
   }
   const chargePence = fullPence - discountPence;
 
   const { data: bookingId, error } = await db.rpc("create_hold", {
     p_product_id: item.productId,
-    p_size_label: item.sizeLabel,
+    p_size_label: input.lacquer ? [item.sizeLabel, "Protective lacquer"].filter(Boolean).join(" · ") : item.sizeLabel,
     p_custom_upload_path: item.uploadPath,
     p_width_cm: item.widthCm,
     p_height_cm: item.heightCm,
@@ -177,8 +195,8 @@ export async function startCheckout(input: CheckoutInput): Promise<string> {
         currency: "gbp",
         customer_email: input.customer.email,
         client_reference_id: bookingId,
-        metadata: { booking_id: bookingId },
-        payment_intent_data: { metadata: { booking_id: bookingId } },
+        metadata: { booking_id: bookingId, lacquer: input.lacquer ? "yes" : "no" },
+        payment_intent_data: { metadata: { booking_id: bookingId, lacquer: input.lacquer ? "yes" : "no" } },
         line_items: [
           {
             quantity: 1,
@@ -191,7 +209,7 @@ export async function startCheckout(input: CheckoutInput): Promise<string> {
                 description: [
                   `${item.sizeLabel ? `${item.sizeLabel}, ` : ""}${size}. Installation ${when}.`,
                   discountPence ? `New customer price applied (normally ${formatGBP(fullPence)}).` : "",
-                  "Price includes 20% VAT.",
+                  input.lacquer ? `Protective lacquer included (${formatGBP(totals.coat)}).` : "Without lacquer.",
                 ]
                   .filter(Boolean)
                   .join(" "),
@@ -289,7 +307,7 @@ export async function fulfilSession(session: Stripe.Checkout.Session): Promise<v
     const lines = [
       `${title}: ${booking.category} print, ${booking.size_label ? `${booking.size_label}, ` : ""}${Number(booking.width_cm)} × ${Number(booking.height_cm)} cm`,
       `Customer: ${booking.customer_name}, ${booking.customer_phone}, ${booking.customer_email}`,
-      `Paid: £${(booking.amount_pence / 100).toFixed(2)} inc. VAT${booking.discount_pence ? ` (new customer discount £${(booking.discount_pence / 100).toFixed(2)})` : ""}`,
+      `Paid: £${(booking.amount_pence / 100).toFixed(2)}${booking.discount_pence ? ` (new customer discount £${(booking.discount_pence / 100).toFixed(2)})` : ""}`,
       downloadLink ? `Artwork (link valid 7 days, fresh link in admin): ${downloadLink}` : "",
       `Booking ID: ${booking.id}`,
     ].filter(Boolean);

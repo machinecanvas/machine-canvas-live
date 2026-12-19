@@ -5,7 +5,7 @@ export type Rate = { setup: number; perM2: number }; // £
 export type RatedPrice = {
   setupPence: number;
   areaPence: number; // area × rate per m²
-  pricePence: number; // total inc. VAT
+  pricePence: number; // base total before postcode and options
 };
 
 export type Quote = {

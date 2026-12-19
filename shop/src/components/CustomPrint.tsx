@@ -182,11 +182,11 @@ export function CustomPrint({ firstMonth, lastMonth }: { firstMonth: string; las
           </div>
           {price && (
             <p className="mt-4 font-display text-3xl font-extrabold">
-              {formatGBP(price.standard.pricePence)} <span className="text-sm font-normal text-zinc-400">inc. VAT &amp; installation</span>
+              From {formatGBP(price.standard.pricePence)}
             </p>
           )}
           {price?.newCustomer && (
-            <p className="mt-1 text-sm text-cyan">First booking with us? {formatGBP(price.newCustomer.pricePence)}</p>
+            <p className="mt-1 text-sm text-cyan">First booking from {formatGBP(price.newCustomer.pricePence)}</p>
           )}
         </section>
 
