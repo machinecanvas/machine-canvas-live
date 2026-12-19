@@ -2,9 +2,10 @@ import "server-only";
 import { supabaseAdmin } from "./supabase/admin";
 import { slotLabel } from "./dates";
 import { formatGBP } from "./pricing";
+import { signedDownloadUrl } from "./uploads";
 import type { Booking } from "./types";
 
-export function ownerMessage(b: Booking) {
+export function ownerMessage(b: Booking, artworkUrl?: string | null) {
   return [
     "Machine Canvas paid " + b.id.slice(0, 8).toUpperCase(),
     b.date + " " + slotLabel(b.slot).replace("–", "-"),
@@ -17,7 +18,7 @@ export function ownerMessage(b: Booking) {
       (b.size_label?.includes("Protective lacquer") ? " + lacquer" : ""),
     b.install_address.split("\n").at(-1),
     formatGBP(b.amount_pence),
-    "See email for address and files.",
+    artworkUrl ? "Artwork (link works 7 days):\n" + artworkUrl : "See email for address and files.",
   ].join("\n");
 }
 
@@ -44,9 +45,12 @@ export async function sendOwnerSms(b: Booking) {
   if (!data) return;
   let messageId: string;
   try {
+    // The customer's original artwork only (never the room photo), as a private 7-day download link.
+    const artwork = b.custom_upload_path ? await signedDownloadUrl(b.custom_upload_path).catch(() => null) : null;
+    const text = ownerMessage(b, artwork);
     if (useWhatsApp) {
       // Free personal WhatsApp alert via CallMeBot (callmebot.com).
-      const url = "https://api.callmebot.com/whatsapp.php?" + new URLSearchParams({ phone: waPhone!, text: ownerMessage(b), apikey: waKey! });
+      const url = "https://api.callmebot.com/whatsapp.php?" + new URLSearchParams({ phone: waPhone!, text, apikey: waKey! });
       const wa = await fetch(url, { signal: AbortSignal.timeout(10000) });
       const body = await wa.text();
       if (!wa.ok || /error|invalid|not authori/i.test(body)) throw Error("Owner WhatsApp failed (" + wa.status + ")");
@@ -56,7 +60,7 @@ export async function sendOwnerSms(b: Booking) {
       method: "POST",
       signal: AbortSignal.timeout(8000),
       headers: { Authorization: "Basic " + Buffer.from(sid! + ":" + token!).toString("base64") },
-      body: new URLSearchParams({ To: to!, From: from!, Body: ownerMessage(b) }),
+      body: new URLSearchParams({ To: to!, From: from!, Body: text }),
     });
     if (!response.ok) throw Error("Owner notification failed (" + response.status + ")");
     messageId = (await response.json()).sid;

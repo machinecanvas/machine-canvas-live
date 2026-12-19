@@ -62,6 +62,9 @@ it("omits personal contact details and files from texts and skips unpaid or alre
   } as Booking;
   expect(ownerMessage(b)).toContain("Afternoon");
   expect(ownerMessage(b)).not.toMatch(/Example Street|contact@|https:/);
+  const withArt = ownerMessage(b, "https://files.example/art.png?token=x");
+  expect(withArt).toContain("https://files.example/art.png?token=x");
+  expect(withArt).not.toMatch(/Example Street|contact@/);
   await sendOwnerSms(b);
   await sendOwnerSms({ ...b, status: "paid", sms_sid: "SM123" });
 });
