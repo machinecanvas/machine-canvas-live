@@ -22,7 +22,7 @@ async function postcodePoint(code: string) {
 }
 
 async function returnMetres(code: string) {
-  const key = process.env.GOOGLE_ROUTES_API_KEY?.trim();
+  const key = process.env.ROUTES_API?.trim() || process.env.GOOGLE_ROUTES_API_KEY?.trim();
   if (!key) throw new Error("Missing Google Routes configuration");
   if (code === BASE) return 0;
   const stop = await postcodePoint(code);
