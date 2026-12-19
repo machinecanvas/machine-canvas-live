@@ -1,1 +1,111 @@
-PLACEHOLDER_WILL_FAIL
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Wall Murals & Floor Printing in a Day | Machine Canvas</title>
+  <meta name="description" content="Murals printed straight onto your wall or floor, usually in a day, at around half the price of hand-painted." />
+  <link rel="canonical" href="https://machinecanvas-wallandfloorprinting.com/" />
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/css/reviews-carousel.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="cmyk-bar"></div>
+    <div class="container">
+      <a href="/" class="logo-link">
+        <img src="/brand/machine-canvas-logo-neon.webp" alt="Machine Canvas" />
+      </a>
+      <nav class="desktop-nav">
+        <a href="/">Home</a>
+        <a href="/commercial">Commercial</a>
+        <a href="/pricing">Pricing</a>
+        <a href="/portfolio">Portfolio</a>
+        <a href="/contact">Contact</a>
+      </nav>
+      <div class="header-actions">
+        <a href="/contact" class="btn-print btn-cyan btn-small header-cta">Get a free mock-up</a>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero" id="top">
+    <div class="container hero-split">
+      <div class="hero-copy">
+        <span class="tag"><span class="mono-label" style="color:#d4d4d8;">UK's most advanced direct-to-surface printing</span></span>
+        <h1>Wall & Floor Murals, Printed in a Day. <span class="text-cyan" style="font-style:italic;">Half the Price of Hand-Painted.</span></h1>
+        <div class="cta-row">
+          <a href="/contact" class="btn-print btn-cyan">Get a free mock-up →</a>
+          <a href="/portfolio" class="btn-print btn-outline-light">See what's possible</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="reviews-strip" id="reviews" hidden aria-labelledby="reviews-title">
+    <div class="container">
+      <div class="reviews-header">
+        <div>
+          <p class="mono-label reviews-eyebrow">Google reviews</p>
+          <h2 id="reviews-title">What our customers say</h2>
+        </div>
+        <div class="reviews-nav">
+          <button type="button" class="reviews-arrow" id="reviews-prev" aria-label="Previous reviews">&#8592;</button>
+          <button type="button" class="reviews-arrow" id="reviews-next" aria-label="Next reviews">&#8594;</button>
+        </div>
+      </div>
+      <div class="reviews-carousel" id="reviews-carousel">
+        <div class="reviews-track" id="reviews-grid"></div>
+      </div>
+    </div>
+  </section>
+  <script>
+  (function(){
+    fetch('/reviews.json',{cache:'no-cache'}).then(function(r){return r.ok?r.json():[]}).then(function(list){
+      if(!Array.isArray(list)||!list.length) return;
+      var track = document.getElementById('reviews-grid');
+      list.forEach(function(v){
+        var stars = v.stars || v.rating || 5;
+        var body  = v.text || v.review || '';
+        var job   = v.job || v.project || '';
+        var c = document.createElement('figure'); c.className = 'review-card';
+        var st = document.createElement('div'); st.className = 'review-stars';
+        st.textContent = '\u2605'.repeat(Math.max(1, Math.min(5, stars)));
+        var q = document.createElement('blockquote'); q.textContent = body;
+        var w = document.createElement('figcaption');
+        w.textContent = (v.name || '') + (job ? ' \u00b7 ' + job : '');
+        c.appendChild(st); c.appendChild(q); c.appendChild(w);
+        track.appendChild(c);
+      });
+      document.getElementById('reviews').hidden = false;
+      var carousel = document.getElementById('reviews-carousel');
+      var prev = document.getElementById('reviews-prev');
+      var next = document.getElementById('reviews-next');
+      function scrollByCard(dir) {
+        var card = track.querySelector('.review-card');
+        var amount = card ? (card.offsetWidth + 18) : 300;
+        if (dir > 0 && carousel.scrollLeft + carousel.clientWidth >= carousel.scrollWidth - 4) {
+          carousel.scrollTo({ left: 0, behavior: 'smooth' }); return;
+        }
+        if (dir < 0 && carousel.scrollLeft <= 4) {
+          carousel.scrollTo({ left: carousel.scrollWidth, behavior: 'smooth' }); return;
+        }
+        carousel.scrollBy({ left: dir * amount, behavior: 'smooth' });
+      }
+      prev.addEventListener('click', function(){ scrollByCard(-1); });
+      next.addEventListener('click', function(){ scrollByCard(1); });
+    }).catch(function(){});
+  })();
+  </script>
+
+  <section class="section bg-ink" style="text-align:center;padding:60px 0;">
+    <div class="container">
+      <h2 style="color:#fff;">Ready to transform your wall?</h2>
+      <p class="text-zinc-400" style="margin:16px 0 28px;">Free mock-up. No obligation.</p>
+      <a href="/contact" class="btn-print btn-cyan">Get a free mock-up →</a>
+    </div>
+  </section>
+
+  <script src="/js/main.js" defer></script>
+</body>
+</html>
