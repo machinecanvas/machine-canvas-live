@@ -1,10 +1,204 @@
 <!DOCTYPE html>
 <html lang="en-GB">
 <head>
-<meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>RESTORING FULL PAGE - please wait</title>
-<meta http-equiv="refresh" content="0;url=https://machinecanvas-wallandfloorprinting.com/"/>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Wall Murals & Floor Printing in a Day | Lytham St Annes, Blackpool & North West | Machine Canvas</title>
+  <meta name="description" content="Murals printed straight onto your wall or floor, usually in a day, at around half the price of hand-painted. Lytham St Annes based, covering Blackpool, Preston & the North West. Free mock-up." />
+  <link rel="canonical" href="https://machinecanvas-wallandfloorprinting.com/" />
+  <meta property="og:title" content="Wall & Floor Printing UK | Residential Interiors & Commercial Wall Art | Machine Canvas" />
+  <meta property="og:description" content="Murals printed straight onto your wall or floor, usually in a day, at around half the price of hand-painted. Lytham St Annes based, covering Blackpool, Preston & the North West. Free mock-up." />
+  <meta property="og:url" content="https://machinecanvas-wallandfloorprinting.com/" />
+  <meta property="og:image" content="https://machinecanvas-wallandfloorprinting.com/brand/og-machine-canvas-cover.jpg" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="/brand/favicon.ico" sizes="any" />
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/css/reviews-carousel.css" />
+  <link href="https://api.fontshare.com/v2/css?f[]=cabinet-grotesk@800,700,500,900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500;700&family=Fraunces:ital,opsz,wght@0,9..144,400..900;1,9..144,400..900&display=swap" rel="stylesheet" />
 </head>
-<body><p>Restoring original homepage...</p></body>
+<body>
+  <header class="site-header">
+    <div class="cmyk-bar"></div>
+    <div class="container">
+      <a href="/" class="logo-link"><img src="/brand/machine-canvas-logo-neon.webp" alt="Machine Canvas" /></a>
+      <nav class="desktop-nav">
+        <a href="/">Home</a><a href="/commercial">Commercial</a><a href="/pricing">Pricing</a><a href="/portfolio">Portfolio</a><a href="/video">Videos</a><a href="/faq">FAQ</a><a href="/blog">Blog</a><a href="/shop">Shop</a><a href="/contact">Contact</a>
+      </nav>
+      <div class="header-actions">
+        <a href="/contact" class="btn-print btn-cyan btn-small header-cta">Get a free mock-up</a>
+      </div>
+    </div>
+  </header>
+  <section class="hero" id="top">
+    <canvas id="hero-canvas" aria-hidden="true"></canvas>
+    <div class="container hero-split"><div class="hero-copy">
+      <span class="tag"><span class="mono-label" style="color:#d4d4d8;">UK's most advanced direct-to-surface printing — for homes and brands</span></span>
+      <h1>Wall & Floor Murals, Printed in a Day. <span class="text-cyan" style="font-style:italic;">Half the Price of Hand-Painted.</span></h1>
+      <p class="fine-print" style="font-family:'Cabinet Grotesk',sans-serif;font-weight:700;font-size:1.15rem;color:#e4e4e7;margin-top:8px;">Full-colour murals printed straight onto your wall or floor, on site. Based in Lytham St Annes, covering Blackpool, Preston, Lancashire and the North West. No wallpaper, no vinyl, no seams.</p>
+      <div class="cta-row">
+        <a href="/contact" class="btn-print btn-cyan">Get a free mock-up →</a>
+        <a href="/portfolio" class="btn-print btn-outline-light">See what's possible</a>
+      </div>
+      <p class="fine-print">No obligation — send us a photo of your space and we'll show you what's possible.</p>
+      </div>
+      <div class="hero-video">
+        <video src="/media/hero-loop.mp4" poster="/media/hero-loop-poster.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Machine Canvas printing murals straight onto walls"></video>
+        <a href="/video" class="hero-video-link">&#9654; Watch the full video</a>
+      </div>
+    </div>
+  </section>
+  <section class="trust-strip" aria-label="Why choose Machine Canvas">
+    <div class="container trust-strip-inner">
+      <span>&#9889; Most murals done in a day</span>
+      <span>&#163; Around half the price of hand-painted</span>
+      <span>&#10003; Free mock-up before you book</span>
+      <span>&#128737; 5-year interior guarantee</span>
+      <span>&#128205; Based in Lytham St Annes</span>
+    </div>
+  </section>
+  <section class="reviews-strip" id="reviews" hidden aria-labelledby="reviews-title">
+    <div class="container">
+      <div class="reviews-header">
+        <div>
+          <p class="mono-label reviews-eyebrow">Google reviews</p>
+          <h2 id="reviews-title">What our customers say</h2>
+        </div>
+        <div class="reviews-nav">
+          <button type="button" class="reviews-arrow" id="reviews-prev" aria-label="Previous reviews">&#8592;</button>
+          <button type="button" class="reviews-arrow" id="reviews-next" aria-label="Next reviews">&#8594;</button>
+        </div>
+      </div>
+      <div class="reviews-carousel" id="reviews-carousel">
+        <div class="reviews-track" id="reviews-grid"></div>
+      </div>
+    </div>
+  </section>
+  <script>
+  (function(){
+    fetch('/reviews.json',{cache:'no-cache'}).then(function(r){return r.ok?r.json():[]}).then(function(list){
+      if(!Array.isArray(list)||!list.length) return;
+      var track = document.getElementById('reviews-grid');
+      list.forEach(function(v){
+        var stars = v.stars || v.rating || 5;
+        var body  = v.text || v.review || '';
+        var job   = v.job || v.project || '';
+        var c = document.createElement('figure'); c.className = 'review-card';
+        var st = document.createElement('div'); st.className = 'review-stars';
+        st.textContent = '\u2605'.repeat(Math.max(1, Math.min(5, stars)));
+        var q = document.createElement('blockquote'); q.textContent = body;
+        var w = document.createElement('figcaption');
+        w.textContent = (v.name || '') + (job ? ' \u00b7 ' + job : '');
+        c.appendChild(st); c.appendChild(q); c.appendChild(w);
+        track.appendChild(c);
+      });
+      document.getElementById('reviews').hidden = false;
+      var carousel = document.getElementById('reviews-carousel');
+      var prev = document.getElementById('reviews-prev');
+      var next = document.getElementById('reviews-next');
+      function scrollByCard(dir) {
+        var card = track.querySelector('.review-card');
+        var amount = card ? (card.offsetWidth + 18) : 300;
+        if (dir > 0 && carousel.scrollLeft + carousel.clientWidth >= carousel.scrollWidth - 4) {
+          carousel.scrollTo({ left: 0, behavior: 'smooth' }); return;
+        }
+        if (dir < 0 && carousel.scrollLeft <= 4) {
+          carousel.scrollTo({ left: carousel.scrollWidth, behavior: 'smooth' }); return;
+        }
+        carousel.scrollBy({ left: dir * amount, behavior: 'smooth' });
+      }
+      prev.addEventListener('click', function(){ scrollByCard(-1); });
+      next.addEventListener('click', function(){ scrollByCard(1); });
+    }).catch(function(){});
+  })();
+  </script>
+  <section class="promo2" aria-labelledby="promo-title">
+    <div class="promo2-media" role="img" aria-label="3D corridor illusion printed straight onto a brick wall">
+      <span class="promo2-sticker" aria-hidden="true">save<b>48%</b>per m&sup2;</span>
+      <span class="promo2-caption">Printed straight onto brick</span>
+    </div>
+    <div class="container promo2-inner">
+      <div class="promo2-copy">
+        <p class="mono-label promo2-eyebrow">New customer offer &middot; First booking</p>
+        <h2 id="promo-title">Your first wall,<br><span class="promo2-hl">nearly half price.</span></h2>
+        <div class="promo2-prices">
+          <div class="promo2-price"><span class="promo2-was">&pound;97</span><span class="promo2-now">&pound;50</span><span class="promo2-unit">per m&sup2;</span></div>
+          <div class="promo2-price"><span class="promo2-was">&pound;197</span><span class="promo2-now">&pound;150</span><span class="promo2-unit">setup</span></div>
+        </div>
+        <p class="promo2-note">Pick a print or upload your own image. The discount is applied automatically at checkout, with no code needed.</p>
+        <div class="promo2-cta">
+          <a href="/shop" class="btn-print btn-cyan">Claim the offer &rarr;</a>
+          <a href="/shop/custom" class="btn-print btn-outline-light">Print your own image</a>
+        </div>
+        <p class="promo2-fine">First booking per customer (email or phone number), booked and paid online. VAT and installation included.</p>
+      </div>
+    </div>
+  </section>
+  <section class="bg-ink" style="padding:36px 0;border-bottom:1px solid var(--zinc-800);text-align:center;">
+    <div class="container">
+      <p class="lede" style="color:#fff;font-family:'Cabinet Grotesk',sans-serif;font-weight:700;font-size:1.4rem;max-width:720px;margin-left:auto;margin-right:auto;">Two specialisms. One standard of craft.</p>
+      <p class="desc" style="color:var(--zinc-400);margin-top:14px;font-size:1.05rem;max-width:760px;margin-left:auto;margin-right:auto;">Machine Canvas creates bespoke direct-to-surface wall and floor art for two worlds: stunning <strong style="color:#e4e4e7;">residential interior design</strong> and bold <strong style="color:#e4e4e7;">corporate & commercial wall art</strong>.</p>
+    </div>
+  </section>
+  <section class="section bg-ink" id="work">
+    <div class="container">
+      <div class="section-heading">
+        <div class="eyebrow"><span class="mono-label text-cyan">01 / Two specialisms</span></div>
+        <h2 style="color:#fff;">Interiors people love.<br />Brands people remember.</h2>
+      </div>
+      <div class="grid grid-2 mt-3">
+        <div class="crop-frame card">
+          <p class="mono-label text-cyan">Residential Interior Design</p>
+          <h3 style="color:#fff;font-size:1.8rem;margin-top:12px;">A home that looks like nowhere else.</h3>
+          <p class="text-zinc-400 mt-2">Feature walls, statement murals and tactile 3D relief for living rooms, bedrooms, hallways and gardens.</p>
+        </div>
+        <div class="crop-frame card">
+          <p class="mono-label text-magenta">Corporate & Commercial</p>
+          <h3 style="color:#fff;font-size:1.8rem;margin-top:12px;">Built to make your brand impossible to ignore.</h3>
+          <p class="text-zinc-400 mt-2">Branded wall art for offices, retail and shop fit-outs, hospitality, education, transport and infrastructure.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="section bg-paper grain">
+    <div class="container">
+      <div class="section-heading">
+        <div class="eyebrow"><span class="mono-label text-magenta">02 / Pricing</span></div>
+        <h2>Simple, upfront pricing.</h2>
+        <p class="sub">No hidden costs, no obligation to book.</p>
+      </div>
+      <div class="grid grid-3">
+        <div class="pricing-card"><h3>Standard</h3><div class="amount"><span class="num">£150</span></div><p>minimum job — setup and any image up to 1m².</p></div>
+        <div class="pricing-card highlight"><h3>Extra area</h3><div class="amount"><span class="num">£99</span><span class="unit">per m²</span></div><p>Flat rate for feature walls or full rooms.</p></div>
+        <div class="pricing-card"><h3>Textured & 3D</h3><div class="amount"><span class="num">+£35</span><span class="unit">per m²</span></div><p>Added for relief finishes.</p></div>
+      </div>
+      <p style="margin-top:24px;"><a href="/pricing">See full pricing breakdown →</a></p>
+    </div>
+  </section>
+  <section class="section bg-ink">
+    <div class="container">
+      <div class="section-heading">
+        <div class="eyebrow"><span class="mono-label text-cyan">04 / Print quality</span></div>
+        <h2 style="color:#fff;">Photographic detail.<br />Floor to ceiling.</h2>
+      </div>
+      <div class="grid grid-3">
+        <div class="card"><h3 style="color:#fff;">Ultra-high-resolution printing</h3><p class="text-zinc-400">Genuine photographic detail at architectural scale.</p></div>
+        <div class="card"><h3 style="color:#fff;">Any background colour, one pass</h3><p class="text-zinc-400">Dual print heads lay white and colour ink together.</p></div>
+        <div class="card"><h3 style="color:#fff;">3D relief — walls and floors</h3><p class="text-zinc-400">Raised, tactile 3D relief textures you can feel.</p></div>
+      </div>
+    </div>
+  </section>
+  <section class="section bg-ink">
+    <div class="container">
+      <div class="section-heading">
+        <div class="eyebrow"><span class="mono-label text-cyan">05 / Nationwide coverage</span></div>
+        <h2 style="color:#fff;">Wall & floor printing,<br />right across the UK.</h2>
+      </div>
+      <p class="text-zinc-400">Based in Lytham St Annes. Covering Blackpool, Preston, Lancashire, Manchester and the full UK.</p>
+      <p style="margin-top:24px;"><a href="/contact" class="btn-print btn-cyan">Check your area — free mock-up</a></p>
+    </div>
+  </section>
+  <script src="/js/main.js" defer></script>
+</body>
 </html>
