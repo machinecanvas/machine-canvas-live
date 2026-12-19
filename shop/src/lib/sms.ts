@@ -52,10 +52,10 @@ export async function sendOwnerSms(b: Booking) {
       if (!wa.ok || /error|invalid|not authori/i.test(body)) throw Error("Owner WhatsApp failed (" + wa.status + ")");
       messageId = "whatsapp:" + now;
     } else {
-    const response = await fetch("https://api.twilio.com/2010-04-01/Accounts/" + encodeURIComponent(sid) + "/Messages.json", {
+    const response = await fetch("https://api.twilio.com/2010-04-01/Accounts/" + encodeURIComponent(sid!) + "/Messages.json", {
       method: "POST",
       signal: AbortSignal.timeout(8000),
-      headers: { Authorization: "Basic " + Buffer.from(sid + ":" + token).toString("base64") },
+      headers: { Authorization: "Basic " + Buffer.from(sid! + ":" + token!).toString("base64") },
       body: new URLSearchParams({ To: to!, From: from!, Body: ownerMessage(b) }),
     });
     if (!response.ok) throw Error("Owner notification failed (" + response.status + ")");
