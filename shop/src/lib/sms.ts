@@ -24,8 +24,10 @@ export function ownerMessage(b: Booking) {
 // Claim before sending so concurrent Stripe deliveries cannot both send an SMS.
 export async function sendOwnerSms(b: Booking) {
   const { TWILIO_ACCOUNT_SID: sid, TWILIO_AUTH_TOKEN: token, TWILIO_FROM_NUMBER: from, OWNER_SMS_TO: to } = process.env;
+  const { WHATSAPP_PHONE: waPhone, WHATSAPP_APIKEY: waKey } = process.env;
   if (b.status !== "paid" || b.sms_sid) return;
-  if (!sid || !token || !to || !from) throw Error("Missing owner SMS configuration");
+  const useWhatsApp = !!(waPhone && waKey);
+  if (!useWhatsApp && (!sid || !token || !to || !from)) throw Error("Missing owner notification configuration");
   const db = supabaseAdmin();
   const now = new Date().toISOString();
   const stale = new Date(Date.now() - 120000).toISOString();
@@ -42,15 +44,24 @@ export async function sendOwnerSms(b: Booking) {
   if (!data) return;
   let messageId: string;
   try {
+    if (useWhatsApp) {
+      // Free personal WhatsApp alert via CallMeBot (callmebot.com).
+      const url = "https://api.callmebot.com/whatsapp.php?" + new URLSearchParams({ phone: waPhone!, text: ownerMessage(b), apikey: waKey! });
+      const wa = await fetch(url, { signal: AbortSignal.timeout(10000) });
+      const body = await wa.text();
+      if (!wa.ok || /error|invalid|not authori/i.test(body)) throw Error("Owner WhatsApp failed (" + wa.status + ")");
+      messageId = "whatsapp:" + now;
+    } else {
     const response = await fetch("https://api.twilio.com/2010-04-01/Accounts/" + encodeURIComponent(sid) + "/Messages.json", {
       method: "POST",
       signal: AbortSignal.timeout(8000),
       headers: { Authorization: "Basic " + Buffer.from(sid + ":" + token).toString("base64") },
-      body: new URLSearchParams({ To: to, From: from, Body: ownerMessage(b) }),
+      body: new URLSearchParams({ To: to!, From: from!, Body: ownerMessage(b) }),
     });
     if (!response.ok) throw Error("Owner notification failed (" + response.status + ")");
     messageId = (await response.json()).sid;
     if (!messageId) throw Error("Missing SMS receipt");
+    }
   } catch (e) {
     await db.from("bookings").update({ sms_claimed_at: null }).eq("id", b.id).eq("sms_claimed_at", now);
     throw e;
