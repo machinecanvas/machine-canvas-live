@@ -507,3 +507,14 @@ PLACEHOLDER
 .work-card figcaption { padding: 14px 16px; display: flex; flex-direction: column; gap: 2px; color: #fff; }
 .work-card figcaption span { color: #a1a1aa; font-size: 0.9rem; }
 .work-carousel-foot { margin-top: 18px; }
+
+/* Image carousels */
+.carousel-controls { display: flex; justify-content: flex-end; gap: 10px; margin-bottom: 14px; }
+.commercial-strip.as-carousel { display: grid; grid-auto-flow: column; grid-auto-columns: min(70%, 280px); grid-template-columns: none; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding-bottom: 6px; }
+.commercial-strip.as-carousel::-webkit-scrollbar { display: none; }
+.commercial-strip.as-carousel .cs-item { scroll-snap-align: start; }
+/* Readability: brighter text on dark sections */
+.hero .tag .mono-label, .hero .fine-print, .hero-video-link { color: #fff !important; text-shadow: 0 1px 10px rgba(0,0,0,0.85); }
+.hero h1 .text-cyan { text-shadow: 0 2px 18px rgba(0,0,0,0.9); }
+.hero-copy { background: radial-gradient(ellipse at 30% 50%, rgba(0,0,0,0.55), rgba(0,0,0,0) 70%); }
+.bg-ink .sub, .bg-ink .text-zinc-400, .bg-ink .text-zinc-500, .bg-ink .text-zinc-300, .bg-ink .value-item p, .region-card li, .work-card figcaption span, .reviews-strip figcaption { color: #fff !important; }
