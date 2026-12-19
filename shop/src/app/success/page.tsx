@@ -15,12 +15,19 @@ export default async function SuccessPage({ searchParams }: { searchParams: Prom
   if (session_id?.startsWith("cs_")) {
     const session = await stripe().checkout.sessions.retrieve(session_id).catch(() => null);
     const id = session?.metadata?.booking_id;
-    if (session && id) {
+    if (session?.payment_status === "paid" && id) {
       const { data } = await supabaseAdmin().from("bookings").select("*").eq("id", id).eq("stripe_session_id", session.id).maybeSingle();
       booking = data as Booking | null;
     }
   }
 
+  if (!booking || booking.status !== "paid") return (
+    <div className="mx-auto max-w-2xl text-center">
+      <h1 className="text-3xl">Booking not yet confirmed</h1>
+      <p className="my-4">If you have paid, wait for your confirmation email or refresh this page. Please don’t pay twice.</p>
+      <Link href="/" className="btn">Back to the shop</Link>
+    </div>
+  );
   return (
     <div className="mx-auto max-w-2xl text-center">
       <p className="mono-label mb-3">Payment received</p>

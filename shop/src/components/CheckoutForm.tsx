@@ -11,7 +11,15 @@ import { AddressFields } from "@/components/AddressFields";
 
 export type CheckoutItem =
   | { kind: "product"; productId: string; size: { label: string } | { widthCm: number; heightCm: number } }
-  | { kind: "custom"; uploadPath: string; category: "wall" | "floor"; widthCm: number; heightCm: number; acceptLowRes: boolean };
+  | {
+      kind: "custom";
+      uploadPath: string;
+      category: "wall" | "floor";
+      widthCm: number;
+      heightCm: number;
+      acceptLowRes: boolean;
+      placement?: import("@/lib/placement").Placement;
+    };
 
 /**
  * Calendar + customer details + "Continue to payment". The price shown here
@@ -43,13 +51,15 @@ export function CheckoutForm({
   const { setup, message, failed, retry } = useSetup(postcode);
   const totals = price && setup ? installationPrice(price, setup, lacquer) : null;
 
-  const sizeText = sizeSummary ?? (!item
-    ? null
-    : item.kind === "custom"
-      ? `${item.widthCm} × ${item.heightCm} cm`
-      : "label" in item.size
-        ? item.size.label
-        : `${item.size.widthCm} × ${item.size.heightCm} cm`);
+  const sizeText =
+    sizeSummary ??
+    (!item
+      ? null
+      : item.kind === "custom"
+        ? `${item.widthCm} × ${item.heightCm} cm`
+        : "label" in item.size
+          ? item.size.label
+          : `${item.size.widthCm} × ${item.size.heightCm} cm`);
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -91,16 +101,118 @@ export function CheckoutForm({
 
   return (
     <form onSubmit={submit} className="space-y-8">
+      <label className="block">
+        <span className="mb-2 block text-xl font-bold">1. Installation postcode</span>
+        <input
+          className="field uppercase"
+          autoComplete="postal-code"
+          required
+          maxLength={10}
+          placeholder="e.g. FY8 2JE"
+          value={postcode}
+          onChange={(e) => setPostcode(e.target.value)}
+        />
+        <span className="mt-2 block text-xs text-zinc-400">We use Postcodes.io and Google Maps to calculate your setup fee.</span>
+      </label>
+      <section className="border-t border-zinc-800 pt-6">
+        {sizeText && price && (
+          <div className="mb-4 rounded-[14px] border border-zinc-800 px-4 py-3">
+            <p className="mono-label">Your print size</p>
+            <p className="font-display text-xl font-bold">
+              {sizeText}
+              {price && <span className="ml-2 text-sm font-normal text-zinc-400">({formatM2(price.areaM2)})</span>}
+            </p>
+          </div>
+        )}
+        {blockedReason ? (
+          <p className="text-yellowk">{blockedReason}</p>
+        ) : (
+          price && (
+            <div className="space-y-5">
+              <h2 className="text-xl">Your installation price</h2>
+              <div aria-live="polite">
+                {message && <p className="text-sm text-zinc-300">{message}</p>}
+                {failed && (
+                  <button type="button" className="mt-2 text-cyan underline" onClick={retry}>
+                    Try again
+                  </button>
+                )}
+              </div>
+              {totals && setup && (
+                <>
+                  <label className="flex cursor-pointer items-start gap-3 rounded-[14px] border border-zinc-700 p-4 has-checked:border-cyan">
+                    <input
+                      type="checkbox"
+                      className="mt-1 h-5 w-5 shrink-0 accent-cyan"
+                      checked={lacquer}
+                      onChange={(e) => setLacquer(e.target.checked)}
+                    />
+                    <span className="grow">
+                      <span className="block font-semibold">Add protective lacquer</span>
+                      <span className="text-sm text-zinc-400">
+                        One spray coat on compatible surfaces. {formatGBP(setup.lacquerRate)}
+                        {setup.perM2 ? "/m²" : " per job"}.
+                      </span>
+                    </span>
+                    <span className="font-semibold text-cyan">+{formatGBP(totals.coat)}</span>
+                  </label>
+                  <div className="rounded-[18px] border border-zinc-800 bg-zinc-900/60 p-5" aria-live="polite">
+                    <dl className="space-y-3 text-sm tabular-nums">
+                      <div className="flex justify-between gap-3">
+                        <dt>
+                          Print · {formatM2(price.areaM2)} × {formatGBP(price.standard.perM2 * 100)}/m²
+                        </dt>
+                        <dd>{formatGBP(totals.standard.areaPence)}</dd>
+                      </div>
+                      <div className="flex justify-between gap-3">
+                        <dt>Setup &amp; installation</dt>
+                        <dd>{formatGBP(totals.standard.setupPence)}</dd>
+                      </div>
+                      {lacquer && (
+                        <div className="flex justify-between gap-3">
+                          <dt>Protective lacquer</dt>
+                          <dd>{formatGBP(totals.coat)}</dd>
+                        </div>
+                      )}
+                      <div className="flex items-baseline justify-between gap-3 border-t border-zinc-700 pt-4 font-bold">
+                        <dt>Standard total</dt>
+                        <dd className="text-2xl">{formatGBP(totals.standard.pricePence)}</dd>
+                      </div>
+                      {totals.first && (
+                        <div className="flex items-baseline justify-between gap-3 font-bold text-cyan">
+                          <dt>First booking total</dt>
+                          <dd className="text-2xl">{formatGBP(totals.first.pricePence)}</dd>
+                        </div>
+                      )}
+                    </dl>
+                    {totals.first && (
+                      <p className="mt-2 text-sm text-zinc-300">
+                        Save {formatGBP(totals.standard.pricePence - totals.first.pricePence)} on your first booking. We check your
+                        email and phone number automatically.
+                      </p>
+                    )}
+                  </div>
+                </>
+              )}
+              <p className="text-sm text-zinc-400">
+                Full payment is taken at booking. You’ll see the final amount in GBP before you pay. Installation requires a clean,
+                smooth, sound surface. Please contact us first if repairs or preparation are needed.
+              </p>
+            </div>
+          )
+        )}
+      </section>
       <section>
-        <h2 className="mb-1 text-xl">1. Pick your installation date</h2>
+        <h2 className="mb-1 text-xl">2. Pick your installation date</h2>
         <p className="mb-4 text-sm text-zinc-400">
-          Two slots a day. Dates need at least {BOOKING.NOTICE_DAYS} days' notice. Your slot is held for {BOOKING.HOLD_MINUTES} minutes while you pay.
+          Morning 07:00–12:00 or afternoon 13:00–18:00 (UK time). Dates need at least {BOOKING.NOTICE_DAYS} days' notice. Your slot is
+          held for {BOOKING.HOLD_MINUTES} minutes while you pay.
         </p>
         <BookingCalendar firstMonth={firstMonth} lastMonth={lastMonth} value={choice} onChange={setChoice} refreshKey={refreshKey} />
       </section>
 
       <section>
-        <h2 className="mb-4 text-xl">2. Your details</h2>
+        <h2 className="mb-4 text-xl">3. Your details</h2>
         <div className="grid gap-4 sm:grid-cols-2">
           <label>
             <span className="mono-label label">Full name</span>
@@ -132,54 +244,16 @@ export function CheckoutForm({
         </label>
       </section>
 
-      <section className="border-t border-zinc-800 pt-6">
-        {sizeText && price && (
-          <div className="mb-4 rounded-[14px] border border-zinc-800 px-4 py-3">
-            <p className="mono-label">Your print size</p>
-            <p className="font-display text-xl font-bold">
-              {sizeText}
-              {price && <span className="ml-2 text-sm font-normal text-zinc-400">({formatM2(price.areaM2)})</span>}
-            </p>
-          </div>
-        )}
-        {blockedReason ? <p className="text-yellowk">{blockedReason}</p> : price && (
-          <div className="space-y-5">
-            <h2 className="text-xl">3. Your installation price</h2>
-            <div aria-live="polite">
-              {message && <p className="text-sm text-zinc-300">{message}</p>}
-              {failed && <button type="button" className="mt-2 text-cyan underline" onClick={retry}>Try again</button>}
-            </div>
-            {totals && setup && (
-              <>
-                <label className="flex cursor-pointer items-start gap-3 rounded-[14px] border border-zinc-700 p-4 has-checked:border-cyan">
-                  <input type="checkbox" className="mt-1 h-5 w-5 shrink-0 accent-cyan" checked={lacquer}
-                    onChange={e => setLacquer(e.target.checked)} />
-                  <span className="grow">
-                    <span className="block font-semibold">Add protective lacquer</span>
-                    <span className="text-sm text-zinc-400">
-                      One spray coat on compatible surfaces. {formatGBP(setup.lacquerRate)}{setup.perM2 ? "/m²" : " per job"}.
-                    </span>
-                  </span>
-                  <span className="font-semibold text-cyan">+{formatGBP(totals.coat)}</span>
-                </label>
-                <div className="rounded-[18px] border border-zinc-800 bg-zinc-900/60 p-5" aria-live="polite">
-                  <dl className="space-y-3 text-sm tabular-nums">
-                    <div className="flex justify-between gap-3"><dt>Print · {formatM2(price.areaM2)} × {formatGBP(price.standard.perM2 * 100)}/m²</dt><dd>{formatGBP(totals.standard.areaPence)}</dd></div>
-                    <div className="flex justify-between gap-3"><dt>Setup &amp; installation</dt><dd>{formatGBP(totals.standard.setupPence)}</dd></div>
-                    {lacquer && <div className="flex justify-between gap-3"><dt>Protective lacquer</dt><dd>{formatGBP(totals.coat)}</dd></div>}
-                    <div className="flex items-baseline justify-between gap-3 border-t border-zinc-700 pt-4 font-bold"><dt>Standard total</dt><dd className="text-2xl">{formatGBP(totals.standard.pricePence)}</dd></div>
-                    {totals.first && <div className="flex items-baseline justify-between gap-3 font-bold text-cyan"><dt>First booking total</dt><dd className="text-2xl">{formatGBP(totals.first.pricePence)}</dd></div>}
-                  </dl>
-                  {totals.first && <p className="mt-2 text-sm text-zinc-300">Save {formatGBP(totals.standard.pricePence - totals.first.pricePence)} on your first booking. We check your email and phone number automatically.</p>}
-                </div>
-              </>
-            )}
-            <p className="text-sm text-zinc-400">Full payment is taken at booking. You’ll see the final amount in GBP before you pay. Installation requires a clean, smooth, sound surface. Please contact us first if repairs or preparation are needed.</p>
-            <button type="submit" className="btn btn-cyan w-full" disabled={!item || !choice || !totals || submitting}>
-              {submitting ? "Reserving your slot…" : !totals ? "Confirm your postcode first" : choice ? "Continue to payment →" : "Choose a date first"}
-            </button>
-          </div>
-        )}
+      <section>
+        <button type="submit" className="btn btn-cyan w-full" disabled={!item || !choice || !totals || submitting}>
+          {submitting
+            ? "Reserving your slot…"
+            : !totals
+              ? "Confirm your postcode first"
+              : choice
+                ? "Continue to payment →"
+                : "Choose a date first"}
+        </button>
         {error && (
           <p role="alert" className="mt-4 text-magenta">
             {error}

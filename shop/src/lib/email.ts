@@ -1,4 +1,5 @@
 import "server-only";
+import { placementText } from "./placement";
 import { Resend } from "resend";
 import { BUSINESS } from "@/config";
 import { env } from "@/lib/env";
@@ -38,6 +39,7 @@ ${outro}
 export type BookingEmailContext = {
   booking: Booking;
   itemTitle: string;
+  proofLink?: string | null;
   customUploadLink: string | null; // signed URL, owner email only
 };
 
@@ -66,6 +68,7 @@ export async function sendBookingEmails(ctx: BookingEmailContext): Promise<void>
   const customerRows: [string, string][] = [
     ["Booking ref", ref],
     ["Print", esc(item)],
+    ...(booking.placement ? [["Position", esc(placementText(booking.placement, booking.category))] as [string, string]] : []),
     ["Date", esc(when)],
     ["Address", esc(booking.install_address).replace(/\n/g, "<br>")],
     ...(booking.discount_pence ? ([["New customer discount", `−${formatGBP(booking.discount_pence)}`]] as [string, string][]) : []),
@@ -78,8 +81,9 @@ export async function sendBookingEmails(ctx: BookingEmailContext): Promise<void>
     ["Email", `<a href="mailto:${esc(booking.customer_email)}">${esc(booking.customer_email)}</a>`],
     ["Phone", esc(booking.customer_phone)],
   ];
+  if (ctx.proofLink) ownerRows.push(["Room preview", `<a href="${esc(ctx.proofLink)}">Approved mock-up (not for printing)</a>`]);
   if (ctx.customUploadLink) {
-    ownerRows.push(["Artwork", `<a href="${esc(ctx.customUploadLink)}">Download customer file</a> (link expires in 7 days; a fresh link is always available in the admin)`]);
+    ownerRows.push(["Artwork", `<a href="${esc(ctx.customUploadLink)}">Download original artwork</a> (link expires in 7 days; a fresh link is always available in the admin)`]);
   }
 
   await Promise.all([
@@ -105,7 +109,7 @@ export async function sendBookingEmails(ctx: BookingEmailContext): Promise<void>
         to: env.ownerEmail(),
         replyTo: booking.customer_email,
         subject: `New booking: ${when} (${formatGBP(booking.amount_pence)})`,
-        html: layout("New shop booking", ownerRows, "A new booking has been paid. It has been added to your Google Calendar."),
+        html: layout("New shop booking", ownerRows, "A new booking has been paid. Check the print details before preparing the job."),
         attachments,
       },
       { idempotencyKey: `booking-owner-${booking.id}` },

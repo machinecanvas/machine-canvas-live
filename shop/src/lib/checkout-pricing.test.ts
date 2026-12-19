@@ -9,7 +9,7 @@ vi.mock("./setup", () => ({ setupFor: mock.setup }));
 vi.mock("./availability", () => ({ isSlotAvailable: async () => true }));
 vi.mock("./dates", () => ({ isBookableDate: () => true, formatLongDate: () => "Friday", slotLabel: () => "AM" }));
 vi.mock("./env", () => ({ shopUrl: (s: string) => "https://example.org/shop" + s }));
-vi.mock("./uploads", () => ({ inspectUpload: async () => ({}), uploadDpi: () => ({verdict: "ok"}) }));
+vi.mock("./uploads", () => ({ inspectUpload: async () => ({pxW:750,pxH:1000,mime:"image/jpeg"}), uploadDpi: () => ({verdict: "ok"}) }));
 vi.mock("./gcal", () => ({}));
 vi.mock("./email", () => ({}));
 vi.mock("./stripe", () => ({stripe: () => ({checkout: {sessions: {create: mock.stripe}}})}));
@@ -17,7 +17,7 @@ vi.mock("./supabase/admin", () => ({
   supabaseAdmin: () => ({
     from: () => {
       const q = {
-        select: () => q, eq: () => q, update: () => q, lt: () => q, limit: () => ({data: []}),
+        single: () => ({data:{id:"test-id"}}), select: () => q, eq: () => q, update: () => q, lt: () => q, limit: () => ({data: []}),
         maybeSingle: () => ({ data: {id:"a",title:"Coast",category:"wall",size_options:[{label:"Large",width_cm:150,height_cm:200}]}}),
       };
       return q;
@@ -65,4 +65,16 @@ it("rejects changed prices, invalid addresses and routing outages before a hold 
   await expect(startCheckout(order)).rejects.toThrow("verify");
   expect(mock.stripe).not.toHaveBeenCalled();
   expect(mock.hold).not.toHaveBeenCalled();
+});
+
+it("rejects a print positioned beyond the room edge before reserving",async()=>{
+  await expect(startCheckout({...order,item:{kind:"custom",category:"wall",widthCm:150,heightCm:200,acceptLowRes:true,uploadPath:"a.jpg",
+    placement:{surfaceWidth:200,surfaceHeight:220,left:75,top:5,proof:"b.jpg"}}})).rejects.toThrow("fit the surface");
+  expect(mock.hold).not.toHaveBeenCalled();
+});
+
+it("prices the artwork area independently of the approved wall size",async()=>{
+  await startCheckout({...order,item:{kind:"custom",category:"wall",widthCm:150,heightCm:200,acceptLowRes:true,uploadPath:"a.jpg",
+    placement:{surfaceWidth:450,surfaceHeight:300,left:75,top:5,proof:"b.jpg"}}});
+  expect(mock.hold).toHaveBeenCalledWith(expect.objectContaining({p_amount_pence:38020,p_custom_upload_path:"a.jpg"}));
 });

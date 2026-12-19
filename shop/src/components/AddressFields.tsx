@@ -195,14 +195,14 @@ export function AddressFields({ postcode, setPostcode }: { postcode: string; set
         <input
           required
           maxLength={10}
-          autoComplete="postal-code"
+          autoComplete="off"
           className="field uppercase"
           pattern="[A-Za-z]{1,2}[0-9][A-Za-z0-9]? ?[0-9][A-Za-z]{2}"
           title="Please enter a valid UK postcode"
           value={postcode}
           onChange={(e) => setPostcode(e.target.value)}
         />
-        <span className="mt-1 block text-xs text-zinc-400">We use Postcodes.io and Google Maps to calculate your setup fee.</span>
+
         {postcodeBad && <span className="mt-1 block text-xs text-magenta">Please check your postcode.</span>}
       </label>
     </fieldset>

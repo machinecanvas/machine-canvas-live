@@ -17,8 +17,8 @@ export const PRICING = {
 } as { SETUP: number; PER_M2: number; NEW_CUSTOMER: { SETUP: number; PER_M2: number } | null };
 
 export const SLOTS: Record<Slot, { label: string; start: string; end: string }> = {
-  morning: { label: "Morning", start: "09:00", end: "13:00" },
-  evening: { label: "Evening", start: "14:00", end: "18:00" },
+  morning: { label: "Morning", start: "07:00", end: "12:00" },
+  evening: { label: "Afternoon", start: "13:00", end: "18:00" },
 };
 
 export const BOOKING = {

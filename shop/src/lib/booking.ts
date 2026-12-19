@@ -1,4 +1,6 @@
 import "server-only";
+import { sendOwnerSms } from "./sms";
+import { placementText } from "./placement";
 import { normalisePostcode, installationPrice } from "@/lib/installation";
 import { setupFor } from "@/lib/setup";
 import type Stripe from "stripe";
@@ -23,7 +25,7 @@ export type CheckoutInput = {
   expectedFirst: number | null;
   item:
     | { kind: "product"; productId: string; size: { label: string } | { widthCm: number; heightCm: number } }
-    | { kind: "custom"; uploadPath: string; category: Category; widthCm: number; heightCm: number; acceptLowRes: boolean };
+    | { kind: "custom"; uploadPath: string; category: Category; widthCm: number; heightCm: number; acceptLowRes: boolean; placement?: import("@/lib/placement").Placement };
   date: string;
   slot: Slot;
   customer: { name: string; email: string; phone: string; address: string };
@@ -77,8 +79,19 @@ async function resolveItem(input: CheckoutInput["item"]): Promise<ResolvedItem> 
     throw new BookingError(e.message);
   });
   const { verdict } = uploadDpi(upload, input.widthCm, input.heightCm);
-  if (verdict === "block") throw new BookingError("Your image resolution is too low for this size. Please upload a larger image or choose a smaller size.");
-  if (verdict === "warn" && !input.acceptLowRes) throw new BookingError("Please confirm you're happy with the lower print resolution.");
+  if (input.placement) {
+    const p = input.placement;
+    if (p.left + input.widthCm > p.surfaceWidth + 0.001 || p.top + input.heightCm > p.surfaceHeight + 0.001 ||
+        p.proof === input.uploadPath || !upload.pxW || !upload.pxH ||
+        Math.abs(input.widthCm * upload.pxH - input.heightCm * upload.pxW) > 0.06 * (upload.pxW + upload.pxH)) {
+      throw new BookingError("The artwork must fit the surface and keep its proportions.");
+    }
+    const proof = await inspectUpload(p.proof).catch(() => null);
+    if (!proof || proof.mime !== "image/jpeg" || !proof.pxW || !proof.pxH || Math.max(proof.pxW, proof.pxH)>1600)
+      throw new BookingError("Please confirm the room preview again.");
+  }
+  if (verdict === "block" && !input.placement) throw new BookingError("Your image resolution is too low for this size. Please upload a larger image or choose a smaller size.");
+  if (verdict !== "ok" && !input.acceptLowRes) throw new BookingError("Please confirm you're happy with the lower print resolution.");
   return {
     productId: null,
     sizeLabel: null,
@@ -189,6 +202,11 @@ export async function startCheckout(input: CheckoutInput): Promise<string> {
   const size = `${item.widthCm} × ${item.heightCm} cm`;
   const when = `${formatLongDate(input.date)}, ${slotLabel(input.slot)}`;
   try {
+    if (input.item.kind === "custom" && input.item.placement) {
+      const { error: placementError } = await db.from("bookings").update({ placement: input.item.placement })
+        .eq("id", bookingId).eq("status", "held").select("id").single();
+      if (placementError) throw placementError;
+    }
     const session = await stripe().checkout.sessions.create(
       {
         mode: "payment",
@@ -288,7 +306,7 @@ export async function fulfilSession(session: Stripe.Checkout.Session): Promise<v
     return;
   }
 
-  let booking = await loadBooking(bookingId);
+  const booking = await loadBooking(bookingId);
 
   if (result === "conflict") {
     if (!booking.refunded_at && paymentIntent) {
@@ -299,13 +317,16 @@ export async function fulfilSession(session: Stripe.Checkout.Session): Promise<v
     return;
   }
 
+  if (booking.status !== "paid") return;
   const title = await itemTitle(booking);
   const downloadLink = booking.custom_upload_path ? await signedDownloadUrl(booking.custom_upload_path) : null;
 
-  if (!booking.calendar_event_id) {
+  const notifyCalendar = async () => {
+    if (booking.calendar_event_id) return;
     const { start, end } = slotWindow(booking.date, booking.slot);
     const lines = [
       `${title}: ${booking.category} print, ${booking.size_label ? `${booking.size_label}, ` : ""}${Number(booking.width_cm)} × ${Number(booking.height_cm)} cm`,
+      booking.placement ? placementText(booking.placement, booking.category) : "",
       `Customer: ${booking.customer_name}, ${booking.customer_phone}, ${booking.customer_email}`,
       `Paid: £${(booking.amount_pence / 100).toFixed(2)}${booking.discount_pence ? ` (new customer discount £${(booking.discount_pence / 100).toFixed(2)})` : ""}`,
       downloadLink ? `Artwork (link valid 7 days, fresh link in admin): ${downloadLink}` : "",
@@ -320,15 +341,21 @@ export async function fulfilSession(session: Stripe.Checkout.Session): Promise<v
       end,
     });
     if (eventId) {
-      await db.from("bookings").update({ calendar_event_id: eventId }).eq("id", bookingId);
-      booking = { ...booking, calendar_event_id: eventId };
+      const update = await db.from("bookings").update({ calendar_event_id: eventId }).eq("id", bookingId);
+      if (update.error) throw update.error;
     }
-  }
+  };
 
-  if (!booking.emails_sent_at) {
-    await sendBookingEmails({ booking, itemTitle: title, customUploadLink: downloadLink });
-    await db.from("bookings").update({ emails_sent_at: new Date().toISOString() }).eq("id", bookingId);
-  }
+  const notifyByEmail = async () => {
+    if (booking.emails_sent_at) return;
+    const proofLink = booking.placement ? await signedDownloadUrl(booking.placement.proof) : null;
+    if ((booking.placement && !proofLink) || (booking.custom_upload_path && !downloadLink)) throw Error("File link unavailable");
+    await sendBookingEmails({ booking, itemTitle: title, customUploadLink: downloadLink, proofLink });
+    const sent = await db.from("bookings").update({ emails_sent_at: new Date().toISOString() }).eq("id", bookingId);
+    if (sent.error) throw sent.error;
+  };
+  const notifications = await Promise.allSettled([notifyCalendar(), notifyByEmail(), sendOwnerSms(booking)]);
+  for (const outcome of notifications) if (outcome.status === "rejected") throw outcome.reason;
 }
 
 /** Stripe told us a Checkout session expired: free its slot if still held. */

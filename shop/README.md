@@ -145,3 +145,12 @@ Then switch to live keys, create a live-mode webhook endpoint, and repeat one re
 
 - Custom uploads from abandoned checkouts stay in `custom-uploads/pending/`. Clear old files there occasionally (Supabase dashboard → Storage).
 - The `rate_limits` table cleans itself up.
+
+## Room preview and booking alerts
+
+- Apply supabase/migrations/0005_room_preview.sql to existing shops before deployment. Fresh installs include these fields in setup.sql.
+- Set TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, TWILIO_FROM_NUMBER and OWNER_SMS_TO in the shop server environment. Use an SMS-enabled sender and international phone numbers. Check the existing OWNER_EMAIL, Resend, Stripe webhook, private storage and Google Routes settings.
+- Test /shop/custom with a four-corner wall and floor, then test a booking using Stripe test mode and designated test notification recipients. The private artwork upload is untouched. The separate JPEG proof contains the room and placement. No AI provider receives either image.
+- Morning runs 07:00–12:00 and afternoon 13:00–18:00 UK time. Afternoon retains the database key evening for compatibility with blockouts. Review any existing future appointments before switching times. Existing calendar entries are not moved automatically.
+- Signed paid webhooks trigger owner and customer email, owner SMS, and configured calendar sync. A stored Twilio SID means submitted, not proof of delivery. Check the Twilio logs after errors before replaying a webhook. An ambiguous network failure can cause a repeat text.
+- The paid booking in /shop/admin offers the original and approved proof separately. Use Prepare print file on a desktop browser for an RGB PNG at the ordered size (up to 300 megapixels and 60,000 pixels on either edge, subject to browser memory). This resamples pixels. It does not invent detail, colour-manage the printer, or generate white ink layers. Check low-resolution artwork at full size and proof the output in the RIP. PDFs use the original download.
