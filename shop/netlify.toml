@@ -8,3 +8,8 @@
 
 [build.environment]
   NODE_VERSION = "22"
+
+# Make sure the Next.js runtime runs even when the site was created without
+# framework auto-detection (for example via an API or CLI deploy).
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
