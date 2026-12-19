@@ -18,12 +18,18 @@ async function postcodePoint(code: string) {
       !Number.isFinite(result.latitude) || !Number.isFinite(result.longitude)) {
     throw new Error("Unknown or unsupported postcode");
   }
-  return { location: { latLng: { latitude: result.latitude, longitude: result.longitude } } };
+  const parish = typeof result.parish === "string" && !/unparished/i.test(result.parish) ? result.parish : "";
+  const town = (parish || (typeof result.admin_district === "string" ? result.admin_district : "")).replace(/^Saint /, "St ");
+  return { town, location: { latLng: { latitude: result.latitude, longitude: result.longitude } } };
 }
 
 async function returnMetres(code: string) {
-  if (code === BASE) return 0;
-  const stop = await postcodePoint(code);
+  if (code === BASE) return { metres: 0, town: "St Annes" };
+  const { town, ...stop } = await postcodePoint(code);
+  return { town, metres: await routeMetres(stop) };
+}
+
+async function routeMetres(stop: Stop) {
   const key = process.env.ROUTES_API?.trim() || process.env.GOOGLE_ROUTES_API_KEY?.trim();
   if (key) return directMetres(key, stop);
   // Otherwise ask the main site's route-distance function, which holds the key.
@@ -41,7 +47,7 @@ async function returnMetres(code: string) {
   return metres;
 }
 
-type Stop = Awaited<ReturnType<typeof postcodePoint>>;
+type Stop = Omit<Awaited<ReturnType<typeof postcodePoint>>, "town">;
 
 async function directMetres(key: string, stop: Stop) {
   const origin = { address: BASE + ", United Kingdom" };
@@ -73,11 +79,13 @@ async function directMetres(key: string, stop: Stop) {
 export async function setupFor(postcode: string): Promise<Setup> {
   const code = normalisePostcode(postcode);
   if (!code) throw new Error("Invalid postcode");
-  const adjustment = roundJourney(await returnMetres(code), PENCE_PER_MILE);
+  const { metres, town } = await returnMetres(code);
+  const adjustment = roundJourney(metres, PENCE_PER_MILE);
   return {
     standard: PRICING.SETUP * 100 + adjustment,
     first: PRICING.NEW_CUSTOMER ? PRICING.NEW_CUSTOMER.SETUP * 100 + adjustment : null,
     lacquerRate: LACQUER_PENCE,
     perM2: true,
+    ...(town ? { town } : {}),
   };
 }

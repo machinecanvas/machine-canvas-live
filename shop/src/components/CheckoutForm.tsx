@@ -112,6 +112,7 @@ export function CheckoutForm({
           value={postcode}
           onChange={(e) => setPostcode(e.target.value)}
         />
+        {setup?.town && <span className="mt-2 block text-sm font-semibold text-cyan">📍 {setup.town}</span>}
         <span className="mt-2 block text-xs text-zinc-400">We use Postcodes.io and Google Maps to calculate your setup fee.</span>
       </label>
       <section className="border-t border-zinc-800 pt-6">

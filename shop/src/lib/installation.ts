@@ -11,6 +11,7 @@ export type Setup = {
   first: number | null;
   lacquerRate: number;
   perM2: boolean;
+  town?: string; // shown next to the postcode
 };
 
 export function installationPrice(price: Quote, setup: Setup, lacquer: boolean) {
