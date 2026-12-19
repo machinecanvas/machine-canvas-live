@@ -56,8 +56,11 @@ exports.handler = async (event) => {
       }),
     });
     if (!res.ok) {
-      console.error("route-distance: Routes API", res.status, (await res.text()).slice(0, 300));
-      return json(502, { error: "Routing unavailable" });
+      const text = await res.text();
+      console.error("route-distance: Routes API", res.status, text.slice(0, 300));
+      let reason = "";
+      try { const e = JSON.parse(text).error || {}; reason = e.status || ""; if (e.details) reason += " " + (e.details.find((d) => d.reason)?.reason || ""); } catch {}
+      return json(502, { error: "Routing unavailable", upstream: res.status, reason: reason.trim() });
     }
     const legs = (await res.json()).routes?.[0]?.legs;
     if (!Array.isArray(legs) || legs.length !== 2 || legs.some((l) => !Number.isSafeInteger(l?.distanceMeters) || l.distanceMeters < 0)) {
