@@ -45,6 +45,8 @@ exports.handler = async (event) => {
         "Content-Type": "application/json",
         "X-Goog-Api-Key": key,
         "X-Goog-FieldMask": "routes.legs.distanceMeters",
+        // The key is website-restricted; identify this site as the caller.
+        Referer: "https://machinecanvas-wallandfloorprinting.com/",
       },
       body: JSON.stringify({
         origin,
@@ -60,7 +62,7 @@ exports.handler = async (event) => {
       console.error("route-distance: Routes API", res.status, text.slice(0, 300));
       let reason = "";
       try { const e = JSON.parse(text).error || {}; reason = e.status || ""; if (e.details) reason += " " + (e.details.find((d) => d.reason)?.reason || ""); } catch {}
-      return json(502, { error: "Routing unavailable", upstream: res.status, reason: reason.trim(), keyEnds: key.slice(-4), keyLength: key.length });
+      return json(502, { error: "Routing unavailable", upstream: res.status, reason: reason.trim() });
     }
     const legs = (await res.json()).routes?.[0]?.legs;
     if (!Array.isArray(legs) || legs.length !== 2 || legs.some((l) => !Number.isSafeInteger(l?.distanceMeters) || l.distanceMeters < 0)) {
