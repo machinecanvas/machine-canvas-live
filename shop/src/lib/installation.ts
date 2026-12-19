@@ -11,8 +11,6 @@ export type Setup = {
   first: number | null;
   lacquerRate: number;
   perM2: boolean;
-  travel?: number; // pence, already inside standard and first
-  miles?: number; // return journey from St Annes
 };
 
 export function installationPrice(price: Quote, setup: Setup, lacquer: boolean) {

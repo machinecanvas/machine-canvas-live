@@ -69,18 +69,15 @@ async function directMetres(key: string, stop: Stop) {
   return metres;
 }
 
-// Combined setup prices (travel included), plus the travel part for display.
+// Return only combined setup prices and the retail finish rate.
 export async function setupFor(postcode: string): Promise<Setup> {
   const code = normalisePostcode(postcode);
   if (!code) throw new Error("Invalid postcode");
-  const metres = await returnMetres(code);
-  const adjustment = roundJourney(metres, PENCE_PER_MILE);
+  const adjustment = roundJourney(await returnMetres(code), PENCE_PER_MILE);
   return {
     standard: PRICING.SETUP * 100 + adjustment,
     first: PRICING.NEW_CUSTOMER ? PRICING.NEW_CUSTOMER.SETUP * 100 + adjustment : null,
     lacquerRate: LACQUER_PENCE,
     perM2: true,
-    travel: adjustment,
-    miles: Math.round(metres / 1609.344),
   };
 }
