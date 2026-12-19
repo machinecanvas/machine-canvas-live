@@ -36,7 +36,7 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
           )}
         </div>
         <Link href="/custom" className="btn btn-cyan self-start">
-          Preview your own print
+          Open Wall Prep Studio
         </Link>
       </div>
 
@@ -53,7 +53,7 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
 
       {products.length === 0 ? (
         <p className="rounded-[22px] border border-zinc-800 p-10 text-center text-zinc-400">
-          No designs here yet. <Link href="/custom" className="text-cyan underline">Preview your own print</Link> instead.
+          No designs here yet. <Link href="/custom" className="text-cyan underline">Open Wall Prep Studio</Link> instead.
         </p>
       ) : (
         <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">

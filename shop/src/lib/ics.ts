@@ -24,6 +24,7 @@ export function buildIcs(e: {
   uid: string;
   start: Date;
   end: Date;
+  dateOnly?: string;
   summary: string;
   description: string;
   location: string;
@@ -38,8 +39,9 @@ export function buildIcs(e: {
     "BEGIN:VEVENT",
     `UID:${e.uid}`,
     `DTSTAMP:${stamp(new Date())}`,
-    `DTSTART:${stamp(e.start)}`,
-    `DTEND:${stamp(e.end)}`,
+    ...(e.dateOnly
+      ? [`DTSTART;VALUE=DATE:${e.dateOnly.replaceAll("-", "")}`, "TRANSP:TRANSPARENT"]
+      : [`DTSTART:${stamp(e.start)}`, `DTEND:${stamp(e.end)}`]),
     `SUMMARY:${escape(e.summary)}`,
     `DESCRIPTION:${escape(e.description)}`,
     `LOCATION:${escape(e.location)}`,

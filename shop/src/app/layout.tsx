@@ -61,7 +61,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                   Shop
                 </Link>
                 <Link href="/custom" className="block py-2 font-mono text-sm uppercase">
-                  Custom print
+                  Wall Prep Studio
                 </Link>
                 {NAV.map(([label, href]) => (
                   <a key={href} href={`${BUSINESS.siteUrl}${href}`} className="block py-2 font-mono text-sm uppercase">

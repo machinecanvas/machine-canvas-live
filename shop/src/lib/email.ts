@@ -53,7 +53,7 @@ export async function sendBookingEmails(ctx: BookingEmailContext): Promise<void>
   const { start, end } = slotWindow(booking.date, booking.slot);
   const when = `${formatLongDate(booking.date)}, ${slotLabel(booking.slot)}`;
   const item = describeItem(ctx);
-  const ics = buildIcs({
+  const event = {
     uid: `${booking.id}@machinecanvas`,
     start,
     end,
@@ -61,6 +61,13 @@ export async function sendBookingEmails(ctx: BookingEmailContext): Promise<void>
     description: `${item}\nBooking ref: ${booking.id.slice(0, 8).toUpperCase()}`,
     location: booking.install_address,
     organizerEmail: BUSINESS.contactEmail,
+  };
+  const ics = buildIcs(event);
+  const reminder = buildIcs({
+    ...event,
+    dateOnly: booking.date,
+    summary: `${slotLabel(booking.slot)} · ${event.summary}`,
+    description: `We’ll confirm your exact start time after booking.\n${event.description}`,
   });
   const ref = booking.id.slice(0, 8).toUpperCase();
   const attachments = [{ filename: "machine-canvas-booking.ics", content: Buffer.from(ics), contentType: "text/calendar" }];
@@ -96,10 +103,10 @@ export async function sendBookingEmails(ctx: BookingEmailContext): Promise<void>
         html: layout(
           "Your print is booked",
           customerRows,
-          `Thanks ${esc(booking.customer_name.split(" ")[0])}, your payment has gone through and your installation slot is reserved. We'll be in touch before the day to confirm access and surface preparation.`,
+          `Thanks ${esc(booking.customer_name.split(" ")[0])}, your payment has gone through and your installation slot is reserved. We'll contact you to confirm your exact start time, access and surface preparation.`,
           `<p style="color:#3a3a3a">Questions? Just reply to this email or call ${esc(BUSINESS.phone)}.</p>`,
         ),
-        attachments,
+        attachments: [{...attachments[0],content:Buffer.from(reminder)}],
       },
       { idempotencyKey: `booking-customer-${booking.id}` },
     ),

@@ -29,8 +29,8 @@ it("maps coordinates correctly on a wall and on a receding floor", () => {
   }
 });
 it("uses UK installation hours through British Summer Time", () => {
-  expect(slotLabel("morning")).toBe("Morning (07:00–12:00)");
-  expect(slotLabel("evening")).toBe("Afternoon (13:00–18:00)");
+  expect(slotLabel("morning")).toBe("Morning");
+  expect(slotLabel("evening")).toBe("Afternoon");
   expect(slotWindow("2027-06-01", "morning").start.toISOString()).toContain("T06:00:");
   expect(slotWindow("2027-12-01", "evening").end.toISOString()).toContain("T18:00:");
 });

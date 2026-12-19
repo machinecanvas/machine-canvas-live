@@ -205,7 +205,7 @@ export function CheckoutForm({
       <section>
         <h2 className="mb-1 text-xl">2. Pick your installation date</h2>
         <p className="mb-4 text-sm text-zinc-400">
-          Morning 07:00–12:00 or afternoon 13:00–18:00 (UK time). Dates need at least {BOOKING.NOTICE_DAYS} days' notice. Your slot is
+          Dates need at least {BOOKING.NOTICE_DAYS} days' notice. Your slot is
           held for {BOOKING.HOLD_MINUTES} minutes while you pay.
         </p>
         <BookingCalendar firstMonth={firstMonth} lastMonth={lastMonth} value={choice} onChange={setChoice} refreshKey={refreshKey} />

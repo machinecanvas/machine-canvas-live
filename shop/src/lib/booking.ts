@@ -225,7 +225,7 @@ export async function startCheckout(input: CheckoutInput): Promise<string> {
               product_data: {
                 name: `${item.title}: ${item.category} print, supplied and installed`,
                 description: [
-                  `${item.sizeLabel ? `${item.sizeLabel}, ` : ""}${size}. Installation ${when}.`,
+                  `${item.sizeLabel ? `${item.sizeLabel}, ` : ""}${size}. Installation ${when}. We’ll confirm the start time after booking.`,
                   discountPence ? `New customer price applied (normally ${formatGBP(fullPence)}).` : "",
                   input.lacquer ? `Protective lacquer included (${formatGBP(totals.coat)}).` : "Without lacquer.",
                 ]

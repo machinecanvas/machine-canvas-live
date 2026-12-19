@@ -1,14 +1,17 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef, useId } from "react";
 import { SLOTS, type Slot } from "@/config";
+import { formatLongDate } from "@/lib/dates";
 import { api } from "@/lib/paths";
 import type { DayAvailability } from "@/lib/types";
 
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
 function monthLabel(month: string) {
-  return new Intl.DateTimeFormat("en-GB", { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${month}-01T12:00:00Z`));
+  return new Intl.DateTimeFormat("en-GB", { month: "long", year: "numeric", timeZone: "UTC" }).format(
+    new Date(`${month}-01T12:00:00Z`),
+  );
 }
 
 function shiftMonth(month: string, delta: number) {
@@ -19,20 +22,85 @@ function shiftMonth(month: string, delta: number) {
 
 export type SlotChoice = { date: string; slot: Slot } | null;
 
-export function BookingCalendar({
-  firstMonth,
-  lastMonth,
-  value,
-  onChange,
-  refreshKey = 0,
-}: {
+type Props = {
   firstMonth: string;
   lastMonth: string;
   value: SlotChoice;
   onChange: (v: SlotChoice) => void;
   refreshKey?: number;
-}) {
-  const [month, setMonth] = useState(firstMonth);
+};
+
+export function BookingCalendar(props: Props) {
+  const popup = useRef<HTMLDialogElement>(null);
+  const heading = useId();
+  const [open, setOpen] = useState(false);
+  const { value, onChange } = props;
+  return (
+    <>
+      <button
+        type="button"
+        className="flex w-full cursor-pointer items-center gap-3 rounded-2xl border border-zinc-600 bg-zinc-950 p-4 text-left hover:border-cyan"
+        aria-haspopup="dialog"
+        onClick={() => {
+          setOpen(true);
+          popup.current?.showModal();
+        }}
+      >
+        <svg
+          width="24"
+          height="24"
+          className="shrink-0 text-cyan"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.7"
+          aria-hidden="true"
+        >
+          <rect x="3" y="5" width="18" height="16" rx="3" />
+          <path d="M7 2v6m10-6v6M3 11h18M7 15h3m4 0h3" />
+        </svg>
+        <span className="grow font-semibold">
+          {value ? formatLongDate(value.date) + " · " + SLOTS[value.slot].label : "Choose a date"}
+        </span>
+        <span className="text-sm text-cyan">{value ? "Change" : "Open calendar"}</span>
+      </button>
+      <p className="mt-2 text-sm text-zinc-300">We’ll contact you after booking to confirm the exact start time.</p>
+      <dialog
+        ref={popup}
+        aria-labelledby={heading}
+        onClose={() => setOpen(false)}
+        className="m-auto w-[min(94vw,450px)] max-h-[92dvh] overflow-y-auto overscroll-contain rounded-3xl border border-zinc-700 bg-zinc-950 text-white backdrop:bg-black/80"
+      >
+        <div className="flex items-center justify-between px-5 pt-4">
+          <h3 id={heading} className="text-lg font-bold">
+            Choose a date
+          </h3>
+          <button
+            type="button"
+            className="cursor-pointer rounded-full border border-zinc-700 px-3 py-1 text-sm"
+            onClick={() => popup.current?.close()}
+          >
+            Close
+          </button>
+        </div>
+        {open && (
+          <MonthGrid
+            {...props}
+            onChange={(choice) => {
+              if (choice) {
+                onChange(choice);
+                popup.current?.close();
+              }
+            }}
+          />
+        )}
+      </dialog>
+    </>
+  );
+}
+
+function MonthGrid({ firstMonth, lastMonth, value, onChange, refreshKey = 0 }: Props) {
+  const [month, setMonth] = useState(value?.date.slice(0, 7) ?? firstMonth);
   const [days, setDays] = useState<DayAvailability[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [selectedDate, setSelectedDate] = useState<string | null>(value?.date ?? null);
@@ -57,7 +125,7 @@ export function BookingCalendar({
   const selectedDay = days?.find((d) => d.date === selectedDate) ?? null;
 
   return (
-    <div className="rounded-[22px] border border-zinc-800 bg-zinc-950 p-4 sm:p-6">
+    <div className="p-4 sm:p-5">
       <div className="mb-4 flex items-center justify-between">
         <button
           type="button"
@@ -90,7 +158,9 @@ export function BookingCalendar({
           <div key={`b${i}`} />
         ))}
         {days === null && !error
-          ? Array.from({ length: 30 }, (_, i) => <div key={`s${i}`} className="aspect-square animate-pulse rounded-[10px] bg-zinc-900" />)
+          ? Array.from({ length: 30 }, (_, i) => (
+              <div key={`s${i}`} className="aspect-square animate-pulse rounded-[10px] bg-zinc-900" />
+            ))
           : days?.map((d) => {
               const free = Object.values(d.slots).filter((s) => s === "available").length;
               const active = selectedDate === d.date;
@@ -101,7 +171,6 @@ export function BookingCalendar({
                   disabled={free === 0}
                   onClick={() => {
                     setSelectedDate(d.date);
-                    onChange(null);
                   }}
                   className={`relative aspect-square rounded-[10px] border text-sm transition ${
                     active
@@ -127,10 +196,11 @@ export function BookingCalendar({
 
       {error && <p className="mt-4 text-sm text-magenta">{error}</p>}
 
+      {!selectedDay && !error && <p className="mt-3 text-center text-sm text-zinc-300">Select a day to see available slots.</p>}
       {selectedDay && (
         <div className="mt-6">
-          <p className="mono-label mb-3">Choose a time slot</p>
-          <div className="grid gap-2 sm:grid-cols-2">
+          <p className="mono-label mb-3">{formatLongDate(selectedDay.date)}</p>
+          <div className="grid grid-cols-2 gap-2">
             {(Object.keys(SLOTS) as Slot[]).map((slot) => {
               const available = selectedDay.slots[slot] === "available";
               const chosen = value?.date === selectedDay.date && value.slot === slot;
@@ -138,20 +208,24 @@ export function BookingCalendar({
                 <button
                   key={slot}
                   type="button"
+                  aria-pressed={chosen}
                   disabled={!available}
                   onClick={() => onChange({ date: selectedDay.date, slot })}
-                  className={`rounded-[14px] border p-4 text-left transition ${
-                    chosen ? "border-cyan bg-cyan text-ink" : available ? "border-zinc-700 hover:border-cyan" : "border-zinc-900 text-zinc-700"
+                  className={`rounded-[14px] border p-3 text-center transition ${
+                    chosen
+                      ? "border-cyan bg-cyan text-ink"
+                      : available
+                        ? "border-zinc-700 hover:border-cyan"
+                        : "border-zinc-900 text-zinc-700"
                   }`}
                 >
                   <span className="block font-semibold">{SLOTS[slot].label}</span>
-                  <span className="font-mono text-xs">
-                    {SLOTS[slot].start}–{SLOTS[slot].end} {available ? "" : "· booked"}
-                  </span>
+                  {!available && <span className="text-xs text-zinc-400">Unavailable</span>}
                 </button>
               );
             })}
           </div>
+          <p className="mt-3 text-sm text-zinc-300">We’ll confirm your start time after booking.</p>
         </div>
       )}
     </div>
