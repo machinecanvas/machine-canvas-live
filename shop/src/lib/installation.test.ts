@@ -27,10 +27,10 @@ describe("installation prices", () => {
     expect(roundJourney(1609.344 * 2, 36.37)).toBe(100);
     expect(() => roundJourney(NaN, 36)).toThrow();
   });
-  it("combines both road legs into setup for both rates, without exposing mileage", async () => {
+  it("combines both road legs into setup for both rates and reports the fuel part", async () => {
     const f = route([80000, 83000]);
     const setup = await setupFor("M11AE");
-    expect(setup).toEqual({standard:23400,first:18700,lacquerRate:1440,perM2:true});
+    expect(setup).toEqual({standard:23400,first:18700,lacquerRate:1440,perM2:true,travel:3700,miles:101});
     const body = JSON.parse(f.mock.calls[1][1].body);
     expect(body.origin).toEqual(body.destination);
     expect(body.intermediates).toHaveLength(1);
