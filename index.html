@@ -151,6 +151,18 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
 }(window, document, 'ttq');
 </script>
 <!-- TikTok Pixel Code End -->
+  <style>
+    .reviews-strip .work-carousel-head { flex-wrap: wrap; }
+    .reviews-strip h2 { margin-bottom: 0; }
+    .reviews-strip .work-track { grid-auto-columns: 100%; }
+    .reviews-strip .review-card { scroll-snap-align: start; overflow-wrap: anywhere; }
+    @media (min-width: 700px) {
+      .reviews-strip .work-track { grid-auto-columns: calc((100% - 18px) / 2); }
+    }
+    @media (min-width: 1050px) {
+      .reviews-strip .work-track { grid-auto-columns: calc((100% - 36px) / 3); }
+    }
+  </style>
 </head>
     
 <body>
@@ -275,27 +287,20 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
       <p class="work-carousel-foot"><a href="/portfolio" class="text-cyan">See the full portfolio &#8594;</a></p>
     </div>
   </section>
-  <script>
-  (function(){
-    document.querySelectorAll('.wc-btn[data-target]').forEach(function(b){
-      b.addEventListener('click',function(){
-        var t=document.getElementById(b.getAttribute('data-target')); if(!t) return;
-        var card=t.firstElementChild; var step=card?card.getBoundingClientRect().width+18:300;
-        var d=+b.getAttribute('data-dir');
-        if(d>0 && t.scrollLeft+t.clientWidth>=t.scrollWidth-4){ t.scrollTo({left:0,behavior:'smooth'}); return; }
-        if(d<0 && t.scrollLeft<=4){ t.scrollTo({left:t.scrollWidth,behavior:'smooth'}); return; }
-        t.scrollBy({left:d*step,behavior:'smooth'});
-      });
-    });
-  })();
-  </script>
-
   <!-- REVIEWS (shows automatically once /reviews.json has entries) -->
   <section class="reviews-strip" id="customer-reviews" hidden aria-labelledby="reviews-title">
     <div class="container">
-      <p class="mono-label reviews-eyebrow">Google reviews</p>
-      <h2 id="reviews-title">What our customers say</h2>
-      <div class="reviews-grid" id="reviews-grid"></div>
+      <div class="work-carousel-head">
+        <div>
+          <p class="mono-label reviews-eyebrow">Google reviews</p>
+          <h2 id="reviews-title">What our customers say</h2>
+        </div>
+        <div class="work-carousel-btns">
+          <button type="button" class="wc-btn" data-target="reviews-grid" data-dir="-1" aria-controls="reviews-grid" aria-label="Previous review">&#8592;</button>
+          <button type="button" class="wc-btn" data-target="reviews-grid" data-dir="1" aria-controls="reviews-grid" aria-label="Next review">&#8594;</button>
+        </div>
+      </div>
+      <div class="work-track" id="reviews-grid" tabindex="0" role="group" aria-labelledby="reviews-title"></div>
     </div>
   </section>
   <script>
@@ -303,7 +308,7 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
     fetch('/reviews.json',{cache:'no-cache'}).then(function(r){return r.ok?r.json():[]}).then(function(list){
       if(!Array.isArray(list)||!list.length) return;
       var g=document.getElementById('reviews-grid');
-      list.slice(0,6).forEach(function(v){
+      list.forEach(function(v){
         var c=document.createElement('figure'); c.className='review-card';
         var st=document.createElement('div'); st.className='review-stars'; st.textContent='\u2605'.repeat(Math.max(1,Math.min(5,v.stars||5)));
         var q=document.createElement('blockquote'); q.textContent=v.text||'';
@@ -311,6 +316,12 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
         c.appendChild(st); c.appendChild(q); c.appendChild(w); g.appendChild(c);
       });
       document.getElementById('customer-reviews').hidden=false;
+      var controls=g.previousElementSibling.querySelector('.work-carousel-btns');
+      function updateControls(){
+        controls.style.display=g.scrollWidth>g.clientWidth?'':'none';
+      }
+      updateControls();
+      window.addEventListener('resize',updateControls);
     }).catch(function(){});
   })();
   </script>
@@ -610,5 +621,21 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
     <svg class="icon" viewBox="0 0 24 24" fill="currentColor"><path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.02-.24 11.36 11.36 0 0 0 3.56.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1 11.36 11.36 0 0 0 .57 3.56 1 1 0 0 1-.25 1.02l-2.2 2.21z"/></svg>
   </a>
   <script src="/js/main.js" defer></script>
+  <script>
+  (function(){
+    var motion=window.matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth";
+    document.querySelectorAll('.wc-btn[data-target]').forEach(function(b){
+      b.addEventListener('click',function(){
+        var t=document.getElementById(b.getAttribute('data-target')); if(!t) return;
+        var card=t.firstElementChild; var step=card?card.getBoundingClientRect().width+18:300;
+        var d=+b.getAttribute('data-dir');
+        if(d>0 && t.scrollLeft+t.clientWidth>=t.scrollWidth-4){ t.scrollTo({left:0,behavior:motion}); return; }
+        if(d<0 && t.scrollLeft<=4){ t.scrollTo({left:t.scrollWidth,behavior:motion}); return; }
+        t.scrollBy({left:d*step,behavior:motion});
+      });
+    });
+  })();
+  </script>
+
 </body>
 </html>
