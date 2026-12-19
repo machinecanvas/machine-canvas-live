@@ -224,6 +224,48 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
   </section>
 
 
+  <!-- WORK CAROUSEL -->
+  <section class="work-carousel" aria-labelledby="work-carousel-title">
+    <div class="container">
+      <div class="work-carousel-head">
+        <div>
+          <p class="mono-label text-cyan">See what's possible</p>
+          <h2 id="work-carousel-title">Walls we can print for you</h2>
+        </div>
+        <div class="work-carousel-btns">
+          <button type="button" class="wc-btn" data-dir="-1" aria-label="Previous">&#8592;</button>
+          <button type="button" class="wc-btn" data-dir="1" aria-label="Next">&#8594;</button>
+        </div>
+      </div>
+      <div class="work-track" id="work-track" tabindex="0">
+        <figure class="work-card"><img src="/media/underwater-porthole-bedroom-wide.jpg" alt="Underwater porthole mural, Kids bedroom" loading="lazy" decoding="async" /><figcaption><strong>Underwater porthole</strong><span>Kids bedroom</span></figcaption></figure>
+        <figure class="work-card"><img src="/media/last-supper-relief-dining-room.jpg" alt="Last Supper 3D relief mural, Dining room" loading="lazy" decoding="async" /><figcaption><strong>Last Supper 3D relief</strong><span>Dining room</span></figcaption></figure>
+        <figure class="work-card"><img src="/media/floral3d.jpg" alt="3D floral feature wall mural, Living room" loading="lazy" decoding="async" /><figcaption><strong>3D floral feature wall</strong><span>Living room</span></figcaption></figure>
+        <figure class="work-card"><img src="/media/corridor3d.jpg" alt="Perspective corridor mural, Depth illusion" loading="lazy" decoding="async" /><figcaption><strong>Perspective corridor</strong><span>Depth illusion</span></figcaption></figure>
+        <figure class="work-card"><img src="/media/football3d.jpg" alt="Football burst-through mural, Kids bedroom" loading="lazy" decoding="async" /><figcaption><strong>Football burst-through</strong><span>Kids bedroom</span></figcaption></figure>
+        <figure class="work-card"><img src="/media/peacock.jpg" alt="Peacock &amp; magnolia mural, Feature wall" loading="lazy" decoding="async" /><figcaption><strong>Peacock &amp; magnolia</strong><span>Feature wall</span></figcaption></figure>
+        <figure class="work-card"><img src="/media/after.jpg" alt="World map mural mural, Bedroom" loading="lazy" decoding="async" /><figcaption><strong>World map mural</strong><span>Bedroom</span></figcaption></figure>
+        <figure class="work-card"><img src="/media/carpark.jpg" alt="Car park floor graphics mural, Commercial floor" loading="lazy" decoding="async" /><figcaption><strong>Car park floor graphics</strong><span>Commercial floor</span></figcaption></figure>
+        <figure class="work-card"><img src="/media/retail.jpg" alt="Shop window graphics mural, Retail" loading="lazy" decoding="async" /><figcaption><strong>Shop window graphics</strong><span>Retail</span></figcaption></figure>
+      </div>
+      <p class="work-carousel-foot"><a href="/portfolio" class="text-cyan">See the full portfolio &#8594;</a></p>
+    </div>
+  </section>
+  <script>
+  (function(){
+    var t=document.getElementById('work-track'); if(!t) return;
+    document.querySelectorAll('.wc-btn').forEach(function(b){
+      b.addEventListener('click',function(){
+        var card=t.querySelector('.work-card'); var step=card?card.getBoundingClientRect().width+18:300;
+        var d=+b.getAttribute('data-dir');
+        if(d>0 && t.scrollLeft+t.clientWidth>=t.scrollWidth-4){ t.scrollTo({left:0,behavior:'smooth'}); return; }
+        if(d<0 && t.scrollLeft<=4){ t.scrollTo({left:t.scrollWidth,behavior:'smooth'}); return; }
+        t.scrollBy({left:d*step,behavior:'smooth'});
+      });
+    });
+  })();
+  </script>
+
   <!-- REVIEWS (shows automatically once /reviews.json has entries) -->
   <section class="reviews-strip" id="reviews" hidden aria-labelledby="reviews-title">
     <div class="container">
