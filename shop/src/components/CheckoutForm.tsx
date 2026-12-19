@@ -165,7 +165,14 @@ export function CheckoutForm({
                         <dd>{formatGBP(totals.standard.areaPence)}</dd>
                       </div>
                       <div className="flex justify-between gap-3">
-                        <dt>Setup &amp; installation</dt>
+                        <dt>
+                          Setup &amp; installation
+                          {setup.travel != null && setup.miles != null && (
+                            <span className="block text-xs text-zinc-400">
+                              Includes {formatGBP(setup.travel)} fuel · {setup.miles} miles return from St Annes
+                            </span>
+                          )}
+                        </dt>
                         <dd>{formatGBP(totals.standard.setupPence)}</dd>
                       </div>
                       {lacquer && (
