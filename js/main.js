@@ -22,13 +22,12 @@
 (function () {
   var canvas = document.getElementById("hero-canvas");
   if (!canvas) return;
+  // The browser renders the artwork directly. Only animate the reveal mask.
+  var img = document.querySelector(".hero-art");
+  if (!img || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   var ctx = canvas.getContext("2d");
-  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var raf, W = 0, H = 0;
-  var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-  var img = new Image();
-  img.crossOrigin = "anonymous";
-  var imgLoaded = false;
+  if (!ctx) return;
+  var W, H;
 
   var tile = document.createElement("canvas");
   tile.width = 16; tile.height = 16;
@@ -38,22 +37,11 @@
   var pattern = null;
 
   function resize() {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
     W = canvas.clientWidth; H = canvas.clientHeight;
     canvas.width = W * dpr; canvas.height = H * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     pattern = ctx.createPattern(tile, "repeat");
-  }
-  resize();
-  window.addEventListener("resize", resize);
-
-  function drawImageCover(clipX) {
-    var ir = img.width / img.height, cr = W / H, dw, dh, dx, dy;
-    if (ir > cr) { dh = H; dw = H * ir; dx = (W - dw) / 2; dy = 0; }
-    else { dw = W; dh = W / ir; dx = 0; dy = (H - dh) / 2; }
-    ctx.save();
-    ctx.beginPath(); ctx.rect(0, 0, clipX, H); ctx.clip();
-    ctx.drawImage(img, dx, dy, dw, dh);
-    ctx.restore();
   }
 
   function drawBlankWall(fromX) {
@@ -82,24 +70,26 @@
   var DURATION = 2200;
 
   function frame(t) {
-    if (!imgLoaded) { raf = requestAnimationFrame(frame); return; }
     if (start === null) start = t;
     var p = Math.min(1, (t - start) / DURATION);
     var eased = 1 - Math.pow(1 - p, 3);
     var headX = eased * W;
     ctx.clearRect(0, 0, W, H);
     drawBlankWall(headX);
-    drawImageCover(headX);
     drawHead(headX);
-    if (p < 1) raf = requestAnimationFrame(frame);
-    else { ctx.clearRect(0, 0, W, H); drawImageCover(W); }
+    if (p < 1) requestAnimationFrame(frame);
+    else {
+      window.removeEventListener("resize", resize);
+      canvas.remove();
+    }
   }
 
-  function renderStatic() { ctx.clearRect(0, 0, W, H); drawImageCover(W); }
-
-  img.onload = function () {
-    imgLoaded = true;
-    if (reduce) renderStatic(); else raf = requestAnimationFrame(frame);
-  };
-  img.src = "/brand/og-machine-canvas.jpg";
+  function reveal() {
+    if (!img.naturalWidth) return;
+    resize();
+    window.addEventListener("resize", resize);
+    requestAnimationFrame(frame);
+  }
+  if (img.complete) reveal();
+  else img.addEventListener("load", reveal, { once: true });
 })();
