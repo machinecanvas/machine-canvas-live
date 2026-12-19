@@ -24,20 +24,19 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
           <p className="mono-label mb-3">Shop · Supplied & installed</p>
           <h1 className="font-serif text-4xl font-black sm:text-6xl">Wall & floor prints</h1>
           <p className="mt-4 max-w-xl text-zinc-400">
-            Pick a design, choose your install date and pay online. We print it directly onto your wall or floor. All prices include VAT and
-            installation.
+            Pick a design, choose your install date and pay online. We print it directly onto your wall or floor. Installation is included. Your postcode determines the setup fee.
           </p>
           <p className="mt-4 font-mono text-xs text-zinc-500">
-            £{PRICING.SETUP} setup + £{PRICING.PER_M2} per m². Every design can be printed at any size.
+            Setup from £{PRICING.SETUP} + £{PRICING.PER_M2} per m². Every design can be printed at any size.
           </p>
           {PRICING.NEW_CUSTOMER && (
             <p className="mt-3 inline-block rounded-full border border-cyan px-3 py-2 font-mono text-xs uppercase tracking-widest text-cyan">
-              First booking: £{PRICING.NEW_CUSTOMER.SETUP} setup + £{PRICING.NEW_CUSTOMER.PER_M2} per m²
+              First booking: setup from £{PRICING.NEW_CUSTOMER.SETUP} + £{PRICING.NEW_CUSTOMER.PER_M2} per m²
             </p>
           )}
         </div>
         <Link href="/custom" className="btn btn-cyan self-start">
-          Print your own image
+          Open Wall Prep Studio
         </Link>
       </div>
 
@@ -54,7 +53,7 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
 
       {products.length === 0 ? (
         <p className="rounded-[22px] border border-zinc-800 p-10 text-center text-zinc-400">
-          No designs here yet. <Link href="/custom" className="text-cyan underline">Print your own image</Link> instead.
+          No designs here yet. <Link href="/custom" className="text-cyan underline">Open Wall Prep Studio</Link> instead.
         </p>
       ) : (
         <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -78,7 +77,7 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
                   <h2 className="text-xl">{p.title}</h2>
                   <div className="mt-3 flex items-baseline justify-between gap-4">
                     <p className="font-semibold">
-                      {formatGBP(fromPricePence(p.size_options))} <span className="text-xs font-normal text-zinc-500">inc. VAT</span>
+                      From {formatGBP(fromPricePence(p.size_options))}
                     </p>
                     <p className="font-mono text-xs text-zinc-500">
                       Purchased {p.purchase_count} {p.purchase_count === 1 ? "time" : "times"}

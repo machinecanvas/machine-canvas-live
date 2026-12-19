@@ -1,4 +1,5 @@
 import "server-only";
+import { placementText } from "./placement";
 import { Resend } from "resend";
 import { BUSINESS } from "@/config";
 import { env } from "@/lib/env";
@@ -38,6 +39,7 @@ ${outro}
 export type BookingEmailContext = {
   booking: Booking;
   itemTitle: string;
+  proofLink?: string | null;
   customUploadLink: string | null; // signed URL, owner email only
 };
 
@@ -51,7 +53,7 @@ export async function sendBookingEmails(ctx: BookingEmailContext): Promise<void>
   const { start, end } = slotWindow(booking.date, booking.slot);
   const when = `${formatLongDate(booking.date)}, ${slotLabel(booking.slot)}`;
   const item = describeItem(ctx);
-  const ics = buildIcs({
+  const event = {
     uid: `${booking.id}@machinecanvas`,
     start,
     end,
@@ -59,6 +61,13 @@ export async function sendBookingEmails(ctx: BookingEmailContext): Promise<void>
     description: `${item}\nBooking ref: ${booking.id.slice(0, 8).toUpperCase()}`,
     location: booking.install_address,
     organizerEmail: BUSINESS.contactEmail,
+  };
+  const ics = buildIcs(event);
+  const reminder = buildIcs({
+    ...event,
+    dateOnly: booking.date,
+    summary: `${slotLabel(booking.slot)} · ${event.summary}`,
+    description: `We’ll confirm your exact start time after booking.\n${event.description}`,
   });
   const ref = booking.id.slice(0, 8).toUpperCase();
   const attachments = [{ filename: "machine-canvas-booking.ics", content: Buffer.from(ics), contentType: "text/calendar" }];
@@ -66,10 +75,11 @@ export async function sendBookingEmails(ctx: BookingEmailContext): Promise<void>
   const customerRows: [string, string][] = [
     ["Booking ref", ref],
     ["Print", esc(item)],
+    ...(booking.placement ? [["Position", esc(placementText(booking.placement, booking.category))] as [string, string]] : []),
     ["Date", esc(when)],
     ["Address", esc(booking.install_address).replace(/\n/g, "<br>")],
     ...(booking.discount_pence ? ([["New customer discount", `−${formatGBP(booking.discount_pence)}`]] as [string, string][]) : []),
-    ["Paid", `${formatGBP(booking.amount_pence)} inc. VAT`],
+    ["Paid", `${formatGBP(booking.amount_pence)}`],
   ];
 
   const ownerRows: [string, string][] = [
@@ -78,8 +88,9 @@ export async function sendBookingEmails(ctx: BookingEmailContext): Promise<void>
     ["Email", `<a href="mailto:${esc(booking.customer_email)}">${esc(booking.customer_email)}</a>`],
     ["Phone", esc(booking.customer_phone)],
   ];
+  if (ctx.proofLink) ownerRows.push(["Room preview", `<a href="${esc(ctx.proofLink)}">Approved mock-up (not for printing)</a>`]);
   if (ctx.customUploadLink) {
-    ownerRows.push(["Artwork", `<a href="${esc(ctx.customUploadLink)}">Download customer file</a> (link expires in 7 days; a fresh link is always available in the admin)`]);
+    ownerRows.push(["Artwork", `<a href="${esc(ctx.customUploadLink)}">Download original artwork</a> (link expires in 7 days; a fresh link is always available in the admin)`]);
   }
 
   await Promise.all([
@@ -92,10 +103,10 @@ export async function sendBookingEmails(ctx: BookingEmailContext): Promise<void>
         html: layout(
           "Your print is booked",
           customerRows,
-          `Thanks ${esc(booking.customer_name.split(" ")[0])}, your payment has gone through and your installation slot is reserved. We'll be in touch before the day to confirm access and surface preparation.`,
+          `Thanks ${esc(booking.customer_name.split(" ")[0])}, your payment has gone through and your installation slot is reserved. We'll contact you to confirm your exact start time, access and surface preparation.`,
           `<p style="color:#3a3a3a">Questions? Just reply to this email or call ${esc(BUSINESS.phone)}.</p>`,
         ),
-        attachments,
+        attachments: [{...attachments[0],content:Buffer.from(reminder)}],
       },
       { idempotencyKey: `booking-customer-${booking.id}` },
     ),
@@ -105,7 +116,7 @@ export async function sendBookingEmails(ctx: BookingEmailContext): Promise<void>
         to: env.ownerEmail(),
         replyTo: booking.customer_email,
         subject: `New booking: ${when} (${formatGBP(booking.amount_pence)})`,
-        html: layout("New shop booking", ownerRows, "A new booking has been paid. It has been added to your Google Calendar."),
+        html: layout("New shop booking", ownerRows, "A new booking has been paid. Check the print details before preparing the job."),
         attachments,
       },
       { idempotencyKey: `booking-owner-${booking.id}` },

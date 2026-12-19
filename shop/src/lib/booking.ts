@@ -1,4 +1,8 @@
 import "server-only";
+import { sendOwnerSms } from "./sms";
+import { placementText } from "./placement";
+import { normalisePostcode, installationPrice } from "@/lib/installation";
+import { setupFor } from "@/lib/setup";
 import type Stripe from "stripe";
 import { BOOKING, type Category, type Slot } from "@/config";
 import { supabaseAdmin } from "@/lib/supabase/admin";
@@ -6,7 +10,7 @@ import { stripe } from "@/lib/stripe";
 import { env, shopUrl } from "@/lib/env";
 import { isSlotAvailable } from "@/lib/availability";
 import { formatLongDate, isBookableDate, slotLabel, slotWindow } from "@/lib/dates";
-import { formatGBP, newCustomerDiscount, quote, validDimensions, type Quote } from "@/lib/pricing";
+import { formatGBP, quote, validDimensions, type Quote } from "@/lib/pricing";
 import { inspectUpload, signedDownloadUrl, uploadDpi } from "@/lib/uploads";
 import { createEvent, deleteEvent } from "@/lib/gcal";
 import { sendBookingEmails, sendConflictEmails } from "@/lib/email";
@@ -16,9 +20,12 @@ import type { Booking, Product } from "@/lib/types";
 export class BookingError extends Error {}
 
 export type CheckoutInput = {
+  lacquer: boolean;
+  expectedStandard: number;
+  expectedFirst: number | null;
   item:
     | { kind: "product"; productId: string; size: { label: string } | { widthCm: number; heightCm: number } }
-    | { kind: "custom"; uploadPath: string; category: Category; widthCm: number; heightCm: number; acceptLowRes: boolean };
+    | { kind: "custom"; uploadPath: string; category: Category; widthCm: number; heightCm: number; acceptLowRes: boolean; placement?: import("@/lib/placement").Placement };
   date: string;
   slot: Slot;
   customer: { name: string; email: string; phone: string; address: string };
@@ -72,8 +79,19 @@ async function resolveItem(input: CheckoutInput["item"]): Promise<ResolvedItem> 
     throw new BookingError(e.message);
   });
   const { verdict } = uploadDpi(upload, input.widthCm, input.heightCm);
-  if (verdict === "block") throw new BookingError("Your image resolution is too low for this size. Please upload a larger image or choose a smaller size.");
-  if (verdict === "warn" && !input.acceptLowRes) throw new BookingError("Please confirm you're happy with the lower print resolution.");
+  if (input.placement) {
+    const p = input.placement;
+    if (p.left + input.widthCm > p.surfaceWidth + 0.001 || p.top + input.heightCm > p.surfaceHeight + 0.001 ||
+        p.proof === input.uploadPath || !upload.pxW || !upload.pxH ||
+        Math.abs(input.widthCm * upload.pxH - input.heightCm * upload.pxW) > 0.06 * (upload.pxW + upload.pxH)) {
+      throw new BookingError("The artwork must fit the surface and keep its proportions.");
+    }
+    const proof = await inspectUpload(p.proof).catch(() => null);
+    if (!proof || proof.mime !== "image/jpeg" || !proof.pxW || !proof.pxH || Math.max(proof.pxW, proof.pxH)>1600)
+      throw new BookingError("Please confirm the room preview again.");
+  }
+  if (verdict === "block" && !input.placement) throw new BookingError("Your image resolution is too low for this size. Please upload a larger image or choose a smaller size.");
+  if (verdict !== "ok" && !input.acceptLowRes) throw new BookingError("Please confirm you're happy with the lower print resolution.");
   return {
     productId: null,
     sizeLabel: null,
@@ -125,6 +143,19 @@ export async function startCheckout(input: CheckoutInput): Promise<string> {
   }
   if (!isBookableDate(input.date)) throw new BookingError("That date can't be booked. Please choose another.");
 
+  const lines = input.customer.address.trim().split(/\r?\n/);
+  const postcode = normalisePostcode(lines.pop() ?? "");
+  if (!postcode || lines.filter(line => line.trim()).length < 2) {
+    throw new BookingError("Please enter the full installation address and postcode.");
+  }
+  const setup = await setupFor(postcode).catch(() => {
+    throw new BookingError("We couldn’t verify the installation postcode. Check it and try again.");
+  });
+  const totals = installationPrice(item.price, setup, input.lacquer);
+  if (input.expectedStandard !== totals.standard.pricePence || input.expectedFirst !== (totals.first?.pricePence ?? null)) {
+    throw new BookingError("Your quote has changed. Please review the refreshed total before continuing.");
+  }
+
   await expireStaleHolds({ date: input.date, slot: input.slot });
   if (!(await isSlotAvailable(input.date, input.slot))) {
     throw new BookingError("Sorry, that slot has just been taken. Please choose another.");
@@ -133,21 +164,21 @@ export async function startCheckout(input: CheckoutInput): Promise<string> {
   const db = supabaseAdmin();
 
   // First booking for this email/phone gets the new-customer rates.
-  const fullPence = item.price.standard.pricePence;
+  const fullPence = totals.standard.pricePence;
   let discountPence = 0;
-  if (item.price.newCustomer) {
+  if (totals.first) {
     const { data: returning, error: rcErr } = await db.rpc("is_returning_customer", {
       p_email: input.customer.email,
       p_phone: input.customer.phone,
     });
     if (rcErr) throw rcErr;
-    if (returning !== true) discountPence = newCustomerDiscount(item.price);
+    if (returning !== true) discountPence = fullPence - totals.first.pricePence;
   }
   const chargePence = fullPence - discountPence;
 
   const { data: bookingId, error } = await db.rpc("create_hold", {
     p_product_id: item.productId,
-    p_size_label: item.sizeLabel,
+    p_size_label: input.lacquer ? [item.sizeLabel, "Protective lacquer"].filter(Boolean).join(" · ") : item.sizeLabel,
     p_custom_upload_path: item.uploadPath,
     p_width_cm: item.widthCm,
     p_height_cm: item.heightCm,
@@ -171,14 +202,19 @@ export async function startCheckout(input: CheckoutInput): Promise<string> {
   const size = `${item.widthCm} × ${item.heightCm} cm`;
   const when = `${formatLongDate(input.date)}, ${slotLabel(input.slot)}`;
   try {
+    if (input.item.kind === "custom" && input.item.placement) {
+      const { error: placementError } = await db.from("bookings").update({ placement: input.item.placement })
+        .eq("id", bookingId).eq("status", "held").select("id").single();
+      if (placementError) throw placementError;
+    }
     const session = await stripe().checkout.sessions.create(
       {
         mode: "payment",
         currency: "gbp",
         customer_email: input.customer.email,
         client_reference_id: bookingId,
-        metadata: { booking_id: bookingId },
-        payment_intent_data: { metadata: { booking_id: bookingId } },
+        metadata: { booking_id: bookingId, lacquer: input.lacquer ? "yes" : "no" },
+        payment_intent_data: { metadata: { booking_id: bookingId, lacquer: input.lacquer ? "yes" : "no" } },
         line_items: [
           {
             quantity: 1,
@@ -189,9 +225,9 @@ export async function startCheckout(input: CheckoutInput): Promise<string> {
               product_data: {
                 name: `${item.title}: ${item.category} print, supplied and installed`,
                 description: [
-                  `${item.sizeLabel ? `${item.sizeLabel}, ` : ""}${size}. Installation ${when}.`,
+                  `${item.sizeLabel ? `${item.sizeLabel}, ` : ""}${size}. Installation ${when}. We’ll confirm the start time after booking.`,
                   discountPence ? `New customer price applied (normally ${formatGBP(fullPence)}).` : "",
-                  "Price includes 20% VAT.",
+                  input.lacquer ? `Protective lacquer included (${formatGBP(totals.coat)}).` : "Without lacquer.",
                 ]
                   .filter(Boolean)
                   .join(" "),
@@ -270,7 +306,7 @@ export async function fulfilSession(session: Stripe.Checkout.Session): Promise<v
     return;
   }
 
-  let booking = await loadBooking(bookingId);
+  const booking = await loadBooking(bookingId);
 
   if (result === "conflict") {
     if (!booking.refunded_at && paymentIntent) {
@@ -281,15 +317,18 @@ export async function fulfilSession(session: Stripe.Checkout.Session): Promise<v
     return;
   }
 
+  if (booking.status !== "paid") return;
   const title = await itemTitle(booking);
   const downloadLink = booking.custom_upload_path ? await signedDownloadUrl(booking.custom_upload_path) : null;
 
-  if (!booking.calendar_event_id) {
+  const notifyCalendar = async () => {
+    if (booking.calendar_event_id) return;
     const { start, end } = slotWindow(booking.date, booking.slot);
     const lines = [
       `${title}: ${booking.category} print, ${booking.size_label ? `${booking.size_label}, ` : ""}${Number(booking.width_cm)} × ${Number(booking.height_cm)} cm`,
+      booking.placement ? placementText(booking.placement, booking.category) : "",
       `Customer: ${booking.customer_name}, ${booking.customer_phone}, ${booking.customer_email}`,
-      `Paid: £${(booking.amount_pence / 100).toFixed(2)} inc. VAT${booking.discount_pence ? ` (new customer discount £${(booking.discount_pence / 100).toFixed(2)})` : ""}`,
+      `Paid: £${(booking.amount_pence / 100).toFixed(2)}${booking.discount_pence ? ` (new customer discount £${(booking.discount_pence / 100).toFixed(2)})` : ""}`,
       downloadLink ? `Artwork (link valid 7 days, fresh link in admin): ${downloadLink}` : "",
       `Booking ID: ${booking.id}`,
     ].filter(Boolean);
@@ -302,15 +341,21 @@ export async function fulfilSession(session: Stripe.Checkout.Session): Promise<v
       end,
     });
     if (eventId) {
-      await db.from("bookings").update({ calendar_event_id: eventId }).eq("id", bookingId);
-      booking = { ...booking, calendar_event_id: eventId };
+      const update = await db.from("bookings").update({ calendar_event_id: eventId }).eq("id", bookingId);
+      if (update.error) throw update.error;
     }
-  }
+  };
 
-  if (!booking.emails_sent_at) {
-    await sendBookingEmails({ booking, itemTitle: title, customUploadLink: downloadLink });
-    await db.from("bookings").update({ emails_sent_at: new Date().toISOString() }).eq("id", bookingId);
-  }
+  const notifyByEmail = async () => {
+    if (booking.emails_sent_at) return;
+    const proofLink = booking.placement ? await signedDownloadUrl(booking.placement.proof) : null;
+    if ((booking.placement && !proofLink) || (booking.custom_upload_path && !downloadLink)) throw Error("File link unavailable");
+    await sendBookingEmails({ booking, itemTitle: title, customUploadLink: downloadLink, proofLink });
+    const sent = await db.from("bookings").update({ emails_sent_at: new Date().toISOString() }).eq("id", bookingId);
+    if (sent.error) throw sent.error;
+  };
+  const notifications = await Promise.allSettled([notifyCalendar(), notifyByEmail(), sendOwnerSms(booking)]);
+  for (const outcome of notifications) if (outcome.status === "rejected") throw outcome.reason;
 }
 
 /** Stripe told us a Checkout session expired: free its slot if still held. */

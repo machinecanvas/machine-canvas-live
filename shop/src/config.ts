@@ -7,7 +7,7 @@ export type Slot = "morning" | "evening";
 export const CATEGORIES: Category[] = ["wall", "floor", "buddha"];
 
 // Every print (shop designs and custom uploads) is priced the same way,
-// VAT included: a setup fee plus a rate per m² of print area. Walls and
+// with a base setup fee plus a rate per m² of print area. Walls and
 // floors are priced the same. A customer's first booking (no earlier paid
 // booking with the same email or phone) gets the NEW_CUSTOMER rates instead.
 export const PRICING = {
@@ -17,8 +17,8 @@ export const PRICING = {
 } as { SETUP: number; PER_M2: number; NEW_CUSTOMER: { SETUP: number; PER_M2: number } | null };
 
 export const SLOTS: Record<Slot, { label: string; start: string; end: string }> = {
-  morning: { label: "Morning", start: "09:00", end: "13:00" },
-  evening: { label: "Evening", start: "14:00", end: "18:00" },
+  morning: { label: "Morning", start: "07:00", end: "12:00" },
+  evening: { label: "Afternoon", start: "13:00", end: "18:00" },
 };
 
 export const BOOKING = {

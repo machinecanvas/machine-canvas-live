@@ -1,3 +1,4 @@
+import { PlacementSchema } from "@/lib/placement";
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { BookingError, startCheckout } from "@/lib/booking";
@@ -20,11 +21,15 @@ const Item = z.discriminatedUnion("kind", [
     widthCm: z.number().finite(),
     heightCm: z.number().finite(),
     acceptLowRes: z.boolean(),
+    placement: PlacementSchema.optional(),
   }),
 ]);
 
 const Body = z.object({
   item: Item,
+  lacquer: z.boolean(),
+  expectedStandard: z.number().int().positive(),
+  expectedFirst: z.number().int().positive().nullable(),
   date: z.string().regex(DATE_RE),
   slot: z.enum(["morning", "evening"]),
   customer: z.object({
