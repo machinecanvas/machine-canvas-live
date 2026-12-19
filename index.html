@@ -23,7 +23,7 @@
   <link rel="preconnect" href="https://api.fontshare.com" />
   <link href="https://api.fontshare.com/v2/css?f[]=cabinet-grotesk@800,700,500,900&display=swap" rel="stylesheet" />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500;700&family=Fraunces:ital,opsz,wght@0,9..144,400..900;1,9..144,400..900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/css/style.css?v=hero-ink" />
+  <link rel="stylesheet" href="/css/style.css?v=reviews-2" />
   <script type="application/ld+json">
 {
  "@context": "https://schema.org",
@@ -151,21 +151,10 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
 }(window, document, 'ttq');
 </script>
 <!-- TikTok Pixel Code End -->
-  <style>
-    .reviews-strip .work-carousel-head { flex-wrap: wrap; }
-    .reviews-strip h2 { margin-bottom: 0; }
-    .reviews-strip .work-track { grid-auto-columns: 100%; }
-    .reviews-strip .review-card { scroll-snap-align: start; overflow-wrap: anywhere; }
-    @media (min-width: 700px) {
-      .reviews-strip .work-track { grid-auto-columns: calc((100% - 18px) / 2); }
-    }
-    @media (min-width: 1050px) {
-      .reviews-strip .work-track { grid-auto-columns: calc((100% - 36px) / 3); }
-    }
-  </style>
+
 </head>
     
-<body>
+<body class="mc-home">
   <header class="site-header">
     <div class="cmyk-bar"></div>
     <div class="container">
@@ -300,8 +289,10 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
         <div>
           <p class="mono-label reviews-eyebrow">Google reviews</p>
           <h2 id="reviews-title">What our customers say</h2>
+          <div id="review-summary" class="review-summary"></div>
         </div>
         <div class="work-carousel-btns">
+          <span class="review-position" id="review-position" aria-live="polite"></span>
           <button type="button" class="wc-btn" data-target="reviews-grid" data-dir="-1" aria-controls="reviews-grid" aria-label="Previous review">&#8592;</button>
           <button type="button" class="wc-btn" data-target="reviews-grid" data-dir="1" aria-controls="reviews-grid" aria-label="Next review">&#8594;</button>
         </div>
@@ -309,26 +300,101 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
       <div class="work-track" id="reviews-grid" tabindex="0" role="group" aria-labelledby="reviews-title"></div>
     </div>
   </section>
+  <dialog id="full-review" aria-label="Full customer review">
+    <form method="dialog"><button aria-label="Close review" autofocus>×</button></form>
+    <div class="review-content"></div>
+  </dialog>
   <script>
-  (function(){
-    fetch('/reviews.json',{cache:'no-cache'}).then(function(r){return r.ok?r.json():[]}).then(function(list){
-      if(!Array.isArray(list)||!list.length) return;
-      var g=document.getElementById('reviews-grid');
-      list.forEach(function(v){
-        var c=document.createElement('figure'); c.className='review-card';
-        var st=document.createElement('div'); st.className='review-stars'; st.textContent='\u2605'.repeat(Math.max(1,Math.min(5,v.stars||5)));
-        var q=document.createElement('blockquote'); q.textContent=v.text||'';
-        var w=document.createElement('figcaption'); w.textContent=(v.name||'')+(v.job?' \u00b7 '+v.job:'');
-        c.appendChild(st); c.appendChild(q); c.appendChild(w); g.appendChild(c);
-      });
-      document.getElementById('customer-reviews').hidden=false;
-      var controls=g.previousElementSibling.querySelector('.work-carousel-btns');
-      function updateControls(){
-        controls.style.display=g.scrollWidth>g.clientWidth?'':'none';
+  (function () {
+    const section = document.getElementById('customer-reviews');
+    const track = document.getElementById('reviews-grid');
+    const controls = section.querySelector('.work-carousel-btns');
+    const summary = document.getElementById('review-summary');
+    const position = document.getElementById('review-position');
+    const dialog = document.getElementById('full-review');
+    const node = (tag, cls, text) => {
+      const element = document.createElement(tag);
+      element.className = cls;
+      if (text != null) element.textContent = text;
+      return element;
+    };
+    function stars(score) {
+      const row = node('span','review-stars');
+      row.setAttribute('role','img');
+      row.setAttribute('aria-label', Number(score.toFixed(1)) + ' out of 5 stars');
+      const fill = node('span','review-stars-fill');
+      fill.style.width = score * 20 + '%';
+      row.append(fill);
+      return row;
+    }
+    function rating(v) {
+      return Number.isInteger(v.stars) && v.stars >= 1 && v.stars <= 5;
+    }
+    fetch('/reviews.json', {cache:'no-cache'}).then(r => r.ok ? r.json() : []).then(list => {
+      if (!Array.isArray(list) || !list.length) return;
+      const rated = list.filter(rating);
+      if (rated.length) {
+        const avg = rated.reduce((sum,v) => sum + v.stars,0) / rated.length;
+        summary.append(stars(avg), node('strong','',avg.toFixed(1) + ' out of 5'),
+          node('span','review-count','Based on ' + rated.length + (rated.length === 1 ? ' review' : ' reviews') + ' shown here'));
       }
-      updateControls();
-      window.addEventListener('resize',updateControls);
-    }).catch(function(){});
+      list.forEach(v => {
+        const card = node('figure','review-card');
+        const author = node('figcaption','review-author');
+        const name = v.name || 'Customer';
+        const initials = name.trim().split(/\s+/).slice(0,2).map(part => part.charAt(0)).join('').toUpperCase();
+        const avatar = node('span','review-avatar', initials);
+        avatar.setAttribute('aria-hidden','true');
+        const details = node('div','review-details');
+        details.append(node('strong','', name), node('span','review-job', v.job));
+        author.append(avatar, details);
+        card.append(author);
+        if (rating(v)) card.append(stars(v.stars));
+        const quote = node('blockquote','',v.text);
+        const more = node('button','review-more','Read full review');
+        more.type = 'button';
+        more.hidden = true;
+        more.setAttribute('aria-label','Read full review by ' + name);
+        more.setAttribute('aria-haspopup','dialog');
+        more.addEventListener('click', () => {
+          const copy = card.cloneNode(true);
+          copy.querySelector('button').remove();
+          dialog.querySelector('.review-content').replaceChildren(copy);
+          dialog.showModal();
+          dialog.scrollTop = 0;
+        });
+        card.append(quote, more);
+        track.append(card);
+      });
+      section.hidden = false;
+      let step, visible;
+      function updatePosition(){
+        const first = Math.max(0, Math.min(list.length-visible, Math.round(track.scrollLeft/step)));
+        const range = visible > 1 ? (first+1) + '–' + (first+visible) : first+1;
+        position.textContent = range + ' of ' + list.length;
+      }
+      function measure(){
+        const width = track.firstElementChild.getBoundingClientRect().width;
+        const gap = parseFloat(getComputedStyle(track).columnGap);
+        step = width + gap;
+        visible = Math.min(list.length, Math.max(1,Math.round((track.clientWidth+gap)/step)));
+        controls.style.display = visible < list.length ? '' : 'none';
+        for(const card of track.children){
+          const quote = card.querySelector('blockquote');
+          card.querySelector('button').hidden = quote.scrollHeight <= quote.clientHeight + 1;
+        }
+        updatePosition();
+      }
+      measure();
+      track.addEventListener('scroll', updatePosition, {passive:true});
+      window.addEventListener('resize',measure);
+      document.fonts.ready.then(measure);
+      track.addEventListener('keydown',e=>{
+        if(e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+        e.preventDefault();
+        controls.querySelector(e.key === 'ArrowLeft' ? '[data-dir="-1"]' : '[data-dir="1"]').click();
+      });
+    }).catch(() => {});
   })();
   </script>
 
