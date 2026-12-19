@@ -45,6 +45,8 @@ exports.handler = async (event) => {
         "Content-Type": "application/json",
         "X-Goog-Api-Key": key,
         "X-Goog-FieldMask": "routes.legs.distanceMeters",
+        // The key is website-restricted; identify this site as the caller.
+        Referer: "https://machinecanvas-wallandfloorprinting.com/",
       },
       body: JSON.stringify({
         origin,
