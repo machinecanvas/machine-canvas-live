@@ -681,3 +681,8 @@ input, textarea, select, .form-field input, .form-field textarea, .form-field se
 .studio-steps span { line-height: 1.5; }
 .studio-promo-fine { color: #fff; font-size: .9rem; margin-top: 14px; opacity: .85; }
 .hero-studio-link { color: var(--cyan); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+
+/* Preview Studio nav highlight */
+.desktop-nav a.nav-studio, .mobile-nav a.nav-studio { color: var(--ink); background: var(--cyan); padding: 6px 12px; border-radius: 999px; }
+.desktop-nav a.nav-studio:hover, .mobile-nav a.nav-studio:hover { background: var(--yellowk); color: var(--ink); }
+.mobile-nav a.nav-studio { display: inline-block; margin: 4px 0; }

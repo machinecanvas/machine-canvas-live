@@ -53,8 +53,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <Link href="/" className="font-mono text-[0.7rem] uppercase tracking-[0.18em] text-cyan">
                 Shop
               </Link>
-              <Link href="/custom" className="font-mono text-[0.7rem] uppercase tracking-[0.18em] text-white/90 hover:text-cyan">
-                Wall Prep Studio
+              <Link href="/custom" className="rounded-full bg-cyan px-3 py-1.5 font-mono text-[0.7rem] uppercase tracking-[0.18em] text-black hover:bg-yellow-300">
+                Preview Studio
               </Link>
             </nav>
             <details className="relative lg:hidden">
@@ -63,8 +63,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 <Link href="/" className="block py-2 font-mono text-sm uppercase text-cyan">
                   Shop
                 </Link>
-                <Link href="/custom" className="block py-2 font-mono text-sm uppercase">
-                  Wall Prep Studio
+                <Link href="/custom" className="block py-2 font-mono text-sm uppercase text-cyan">
+                  Preview Studio
                 </Link>
                 {NAV.map(([label, href]) => (
                   <a key={href} href={`${BUSINESS.siteUrl}${href}`} className="block py-2 font-mono text-sm uppercase">
