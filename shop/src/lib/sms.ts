@@ -3,9 +3,10 @@ import { supabaseAdmin } from "./supabase/admin";
 import { slotLabel } from "./dates";
 import { formatGBP } from "./pricing";
 import { signedDownloadUrl } from "./uploads";
+import { townFor } from "./setup";
 import type { Booking } from "./types";
 
-export function ownerMessage(b: Booking, artworkUrl?: string | null) {
+export function ownerMessage(b: Booking, artworkUrl?: string | null, town?: string) {
   return [
     "Machine Canvas paid " + b.id.slice(0, 8).toUpperCase(),
     b.date + " " + slotLabel(b.slot).replace("–", "-"),
@@ -16,7 +17,7 @@ export function ownerMessage(b: Booking, artworkUrl?: string | null) {
       Number(b.height_cm) +
       "cm" +
       (b.size_label?.includes("Protective lacquer") ? " + lacquer" : ""),
-    b.install_address.split("\n").at(-1),
+    [town, b.install_address.split("\n").at(-1)].filter(Boolean).join(" "),
     formatGBP(b.amount_pence),
     artworkUrl ? "Artwork (link works 7 days):\n" + artworkUrl : "See email for address and files.",
   ].join("\n");
@@ -47,7 +48,8 @@ export async function sendOwnerSms(b: Booking) {
   try {
     // The customer's original artwork only (never the room photo), as a private 7-day download link.
     const artwork = b.custom_upload_path ? await signedDownloadUrl(b.custom_upload_path).catch(() => null) : null;
-    const text = ownerMessage(b, artwork);
+    const town = await townFor(b.install_address.split("\n").at(-1) ?? "");
+    const text = ownerMessage(b, artwork, town);
     if (useWhatsApp) {
       // Free personal WhatsApp alert via CallMeBot (callmebot.com).
       const url = "https://api.callmebot.com/whatsapp.php?" + new URLSearchParams({ phone: waPhone!, text, apikey: waKey! });

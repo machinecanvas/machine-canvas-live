@@ -89,3 +89,11 @@ export async function setupFor(postcode: string): Promise<Setup> {
     ...(town ? { town } : {}),
   };
 }
+
+/** Town or district for a postcode, for the owner's alert. Empty if the lookup fails. */
+export async function townFor(postcode: string): Promise<string> {
+  const code = normalisePostcode(postcode);
+  if (!code) return "";
+  if (code === BASE) return "St Annes";
+  return (await postcodePoint(code).catch(() => null))?.town ?? "";
+}
