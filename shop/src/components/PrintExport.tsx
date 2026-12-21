@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { printPng, targetPixels } from "@/lib/print-png";
+import { CUSTOM_UPLOAD } from "@/config";
 
 const PANEL_OPTIONS = [0, 100, 150, 200, 250, 300]; // cm; 0 = one file
 
@@ -12,7 +13,7 @@ export function panelWidths(width: number, max: number): number[] {
 }
 
 export function PrintExport({ url, width, height, reference }: { url: string; width: number; height: number; reference: string }) {
-  const [ppi, setPpi] = useState(100),
+  const [ppi, setPpi] = useState<number>(CUSTOM_UPLOAD.PRINT_PPI),
     [panel, setPanel] = useState(width > 200 ? 200 : 0),
     [progress, setProgress] = useState<string | null>(null);
   const [message, setMessage] = useState("");

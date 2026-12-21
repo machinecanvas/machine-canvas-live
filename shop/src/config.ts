@@ -66,6 +66,7 @@ export const HOLIDAYS = [
 export const CUSTOM_UPLOAD = {
   MAX_BYTES: 50 * 1024 * 1024,
   MIME_TYPES: ["image/jpeg", "image/png", "application/pdf"],
+  PRINT_PPI: 150, // resolution the print file is prepared at (after upscaling)
   WARN_DPI: 100,
   BLOCK_DPI: 50,
   MIN_CM: 20,

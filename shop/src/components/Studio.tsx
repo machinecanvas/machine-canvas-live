@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { BOOKING, CUSTOM_UPLOAD } from "@/config";
 import { clamp, initialCorners, plane, validPlane, type Point, type Quad } from "@/lib/perspective";
 import { effectiveDpi, formatGBP, formatM2, quote, validDimensions } from "@/lib/pricing";
+import { targetPixels } from "@/lib/print-png";
 import { type Placement } from "@/lib/placement";
 import { paint, readPhoto, uploadPrivate, type Photo } from "./artwork";
 import { CheckoutForm, type CheckoutItem } from "./CheckoutForm";
@@ -444,9 +445,18 @@ export function Studio(props: { firstMonth: string; lastMonth: string }) {
                               />
                             </label>
                           ))}
-                          <p className="text-sm">
-                            {art.image.naturalWidth} × {art.image.naturalHeight} px · {Math.floor(dpi)} pixels per inch at print size
-                          </p>
+                          <div className="rounded-[14px] border border-zinc-700 p-3 text-sm">
+                            <p className="mono-label text-cyan">Print size calculator</p>
+                            <p className="mt-1">
+                              Your image: <strong>{art.image.naturalWidth.toLocaleString("en-GB")} × {art.image.naturalHeight.toLocaleString("en-GB")} px</strong>{" "}
+                              ({Math.floor(dpi)} pixels per inch at {aw} × {ah} cm).
+                            </p>
+                            <p className="mt-1">
+                              Print file: <strong>{targetPixels(aw, CUSTOM_UPLOAD.PRINT_PPI).toLocaleString("en-GB")} × {targetPixels(ah, CUSTOM_UPLOAD.PRINT_PPI).toLocaleString("en-GB")} px</strong>{" "}
+                              at {CUSTOM_UPLOAD.PRINT_PPI} ppi. We upscale your image about{" "}
+                              <strong>×{(targetPixels(aw, CUSTOM_UPLOAD.PRINT_PPI) / art.image.naturalWidth).toFixed(1)}</strong> before printing.
+                            </p>
+                          </div>
                           {warn && (
                             <label className="flex items-start gap-2 text-sm text-yellowk">
                               <input type="checkbox" checked={accepted} onChange={(e) => setAccepted(e.target.checked)} />I understand
