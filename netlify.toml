@@ -6,6 +6,9 @@
   # than only appearing after client-side JS runs. Safe to run even before
   # OPINLY_API_KEY is set — it just skips pre-rendering and logs why.
   command = "node scripts/build-blog.js"
+  # Save build credits: skip this site's build when only the shop (shop/) changed.
+  # Exit 0 = no relevant changes = skip.
+  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- . ':(exclude)shop'"
 
 [[headers]]
   for = "/blog-sitemap.xml"
