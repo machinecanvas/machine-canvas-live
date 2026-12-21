@@ -17,6 +17,14 @@ export function PrintExport({ url, width, height, reference }: { url: string; wi
     [panel, setPanel] = useState(width > 200 ? 200 : 0),
     [progress, setProgress] = useState<string | null>(null);
   const [message, setMessage] = useState("");
+  const [orig, setOrig] = useState<{ w: number; h: number } | null>(null);
+  // Read the original's pixel size when the panel opens, for the upscale calculator.
+  function measure(open: boolean) {
+    if (!open || orig) return;
+    const img = new Image();
+    img.onload = () => setOrig({ w: img.naturalWidth, h: img.naturalHeight });
+    img.src = url;
+  }
   const w = targetPixels(width, ppi),
     h = targetPixels(height, ppi);
   const panels = panelWidths(width, panel);
@@ -59,7 +67,7 @@ export function PrintExport({ url, width, height, reference }: { url: string; wi
     }
   }
   return (
-    <details className="mt-3 text-sm">
+    <details className="mt-3 text-sm" onToggle={(e) => measure((e.currentTarget as HTMLDetailsElement).open)}>
       <summary className="cursor-pointer font-semibold text-cyan">Prepare print file</summary>
       <p className="mt-2 text-zinc-300">
         Resample the original at the ordered dimensions. This will not restore missing detail. Check the result before printing.
@@ -79,6 +87,18 @@ export function PrintExport({ url, width, height, reference }: { url: string; wi
             </option>
           ))}
         </select>
+      </div>
+      <div className="my-2 rounded-[12px] border border-zinc-700 p-3">
+        <p className="font-semibold text-cyan">Upscale calculator</p>
+        {orig ? (
+          <p>
+            Original {orig.w.toLocaleString("en-GB")} × {orig.h.toLocaleString("en-GB")} px &rarr; print file {w.toLocaleString("en-GB")} ×{" "}
+            {h.toLocaleString("en-GB")} px at {ppi} ppi. Upscale about <strong>×{(w / orig.w).toFixed(1)}</strong> in Upscayl
+            {w / orig.w > 4 ? " (more than ×4: run it twice, e.g. ×4 then ×" + Math.ceil(w / orig.w / 4) + ")" : ""}.
+          </p>
+        ) : (
+          <p>Measuring the original…</p>
+        )}
       </div>
       <p className="my-2">
         {panels.length > 1

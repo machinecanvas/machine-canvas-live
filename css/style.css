@@ -702,3 +702,4 @@ input, textarea, select, .form-field input, .form-field textarea, .form-field se
 .area-chips-static span { display: inline-block; padding: 10px 18px; border: 1px solid var(--zinc-700); border-radius: 999px; color: #fff; }
 .areas-label { color: #fff; margin: 22px 0 12px; }
 .area-chips a.area-chip-all { border-color: var(--cyan); color: var(--cyan); }
+.faq-item .faq-answer a { color: var(--magenta); text-decoration: underline; text-underline-offset: 3px; }

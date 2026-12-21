@@ -2,8 +2,7 @@
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { BOOKING, CUSTOM_UPLOAD } from "@/config";
 import { clamp, initialCorners, plane, validPlane, type Point, type Quad } from "@/lib/perspective";
-import { effectiveDpi, formatGBP, formatM2, quote, validDimensions } from "@/lib/pricing";
-import { targetPixels } from "@/lib/print-png";
+import { formatGBP, formatM2, quote, validDimensions } from "@/lib/pricing";
 import { type Placement } from "@/lib/placement";
 import { paint, readPhoto, uploadPrivate, type Photo } from "./artwork";
 import { CheckoutForm, type CheckoutItem } from "./CheckoutForm";
@@ -45,7 +44,6 @@ export function Studio(props: { firstMonth: string; lastMonth: string }) {
   const [busy, setBusy] = useState(false),
     [error, setError] = useState("");
   const [confirmed, setConfirmed] = useState<CheckoutItem | null>(null);
-  const [accepted, setAccepted] = useState(false);
   const canvas = useRef<HTMLCanvasElement>(null);
   const drag = useRef<{ id: number; index: number; start: Point; left: number; top: number } | null>(null);
   const saved = useRef<{ file: File; path: string } | null>(null);
@@ -62,8 +60,6 @@ export function Studio(props: { firstMonth: string; lastMonth: string }) {
     bottom = box.top + box.height;
   const bounds = [project(box.left, box.top), project(edge, box.top), project(edge, bottom), project(box.left, bottom)];
   const price = quote(aw, ah);
-  const dpi = art && fit ? effectiveDpi(art.image.naturalWidth, art.image.naturalHeight, aw, ah) : 0;
-  const warn = dpi < CUSTOM_UPLOAD.WARN_DPI;
   const reason = !room
     ? "Add a room photo."
     : !art
@@ -92,7 +88,6 @@ export function Studio(props: { firstMonth: string; lastMonth: string }) {
       h = round(byHeight ? n : n / ratio);
     setAw(w);
     setAh(h);
-    setAccepted(false);
   }
   function centreFit() {
     resize(Math.min(width, height * ratio) * 0.65);
@@ -115,7 +110,6 @@ export function Studio(props: { firstMonth: string; lastMonth: string }) {
       } else {
         setArt(photo);
         saved.current = null;
-        setAccepted(false);
         const r = photo.image.naturalWidth / photo.image.naturalHeight;
         const w = Math.min((width || 160) * 0.65, (height || 160) * 0.65 * r);
         setAw(round(w));
@@ -172,7 +166,7 @@ export function Studio(props: { firstMonth: string; lastMonth: string }) {
     }
   }
   async function confirm() {
-    if (!room || !art || reason || busy || (warn && !accepted)) return;
+    if (!room || !art || reason || busy) return;
     setBusy(true);
     setError("");
     try {
@@ -195,7 +189,7 @@ export function Studio(props: { firstMonth: string; lastMonth: string }) {
         category,
         widthCm: aw,
         heightCm: ah,
-        acceptLowRes: accepted,
+        acceptLowRes: true, // we upscale Studio artwork before printing
         placement,
       });
       requestAnimationFrame(() => document.getElementById("studio-price")?.scrollIntoView({ block: "start" }));
@@ -445,24 +439,6 @@ export function Studio(props: { firstMonth: string; lastMonth: string }) {
                               />
                             </label>
                           ))}
-                          <div className="rounded-[14px] border border-zinc-700 p-3 text-sm">
-                            <p className="mono-label text-cyan">Print size calculator</p>
-                            <p className="mt-1">
-                              Your image: <strong>{art.image.naturalWidth.toLocaleString("en-GB")} × {art.image.naturalHeight.toLocaleString("en-GB")} px</strong>{" "}
-                              ({Math.floor(dpi)} pixels per inch at {aw} × {ah} cm).
-                            </p>
-                            <p className="mt-1">
-                              Print file: <strong>{targetPixels(aw, CUSTOM_UPLOAD.PRINT_PPI).toLocaleString("en-GB")} × {targetPixels(ah, CUSTOM_UPLOAD.PRINT_PPI).toLocaleString("en-GB")} px</strong>{" "}
-                              at {CUSTOM_UPLOAD.PRINT_PPI} ppi. We upscale your image about{" "}
-                              <strong>×{(targetPixels(aw, CUSTOM_UPLOAD.PRINT_PPI) / art.image.naturalWidth).toFixed(1)}</strong> before printing.
-                            </p>
-                          </div>
-                          {warn && (
-                            <label className="flex items-start gap-2 text-sm text-yellowk">
-                              <input type="checkbox" checked={accepted} onChange={(e) => setAccepted(e.target.checked)} />I understand
-                              this image may look soft at this size. Enlarging it cannot restore missing detail.
-                            </label>
-                          )}
                         </>
                       )}
                     </>
@@ -478,7 +454,7 @@ export function Studio(props: { firstMonth: string; lastMonth: string }) {
                   </p>
                 )}
                 {reason && <p className="text-sm text-zinc-300">{reason}</p>}
-                <button className="btn btn-cyan w-full" disabled={!!reason || busy || (warn && !accepted)} onClick={confirm}>
+                <button className="btn btn-cyan w-full" disabled={!!reason || busy} onClick={confirm}>
                   {busy ? "Preparing images…" : "Confirm layout & see price →"}
                 </button>
               </fieldset>
