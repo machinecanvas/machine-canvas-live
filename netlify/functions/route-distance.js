@@ -44,7 +44,7 @@ exports.handler = async (event) => {
       headers: {
         "Content-Type": "application/json",
         "X-Goog-Api-Key": key,
-        "X-Goog-FieldMask": "routes.legs.distanceMeters",
+        "X-Goog-FieldMask": "routes.legs.distanceMeters,routes.legs.duration",
         // The key is website-restricted; identify this site as the caller.
         Referer: "https://machinecanvas-wallandfloorprinting.com/",
       },
@@ -70,7 +70,9 @@ exports.handler = async (event) => {
     }
     const metres = legs[0].distanceMeters + legs[1].distanceMeters;
     if (!metres) return json(502, { error: "Empty route" });
-    return json(200, { metres });
+    // Driving time both ways, in seconds ("1234s" from the Routes API).
+    const seconds = legs.reduce((t, l) => t + (parseInt(String(l.duration || "0"), 10) || 0), 0);
+    return json(200, { metres, seconds });
   } catch (e) {
     console.error("route-distance failed", e);
     return json(502, { error: "Routing unavailable" });

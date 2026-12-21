@@ -1,5 +1,5 @@
 import "server-only";
-import { PRICING } from "@/config";
+import { DRIVING, PRICING } from "@/config";
 import { normalisePostcode, roundJourney, type Setup } from "./installation";
 
 // Central St Annes (station). No private address is stored or sent to the browser.
@@ -24,9 +24,9 @@ async function postcodePoint(code: string) {
 }
 
 async function returnMetres(code: string) {
-  if (code === BASE) return { metres: 0, town: "St Annes" };
+  if (code === BASE) return { metres: 0, seconds: 0, town: "St Annes" };
   const { town, ...stop } = await postcodePoint(code);
-  return { town, metres: await routeMetres(stop) };
+  return { town, ...(await routeMetres(stop)) };
 }
 
 async function routeMetres(stop: Stop) {
@@ -42,9 +42,9 @@ async function routeMetres(stop: Stop) {
     body: JSON.stringify({ lat: stop.location.latLng.latitude, lng: stop.location.latLng.longitude }),
   });
   if (!res.ok) throw new Error("Routing unavailable");
-  const { metres } = await res.json();
+  const { metres, seconds } = await res.json();
   if (!Number.isSafeInteger(metres) || metres <= 0) throw new Error("Empty route");
-  return metres;
+  return { metres, seconds: driveSeconds(metres, seconds) };
 }
 
 type Stop = Omit<Awaited<ReturnType<typeof postcodePoint>>, "town">;
@@ -56,7 +56,7 @@ async function directMetres(key: string, stop: Stop) {
     headers: {
       "Content-Type": "application/json",
       "X-Goog-Api-Key": key,
-      "X-Goog-FieldMask": "routes.legs.distanceMeters",
+      "X-Goog-FieldMask": "routes.legs.distanceMeters,routes.legs.duration",
     },
     body: JSON.stringify({
       origin, destination: origin, intermediates: [stop],
@@ -72,15 +72,28 @@ async function directMetres(key: string, stop: Stop) {
   }
   const metres = legs[0].distanceMeters + legs[1].distanceMeters;
   if (!metres) throw new Error("Empty route");
-  return metres;
+  const seconds = legs.reduce((t: number, l: { duration?: string }) => t + (parseInt(String(l.duration || "0"), 10) || 0), 0);
+  return { metres, seconds: driveSeconds(metres, seconds) };
+}
+
+/** Driving time in seconds; estimated from distance if the route gave none. */
+function driveSeconds(metres: number, seconds: unknown) {
+  if (typeof seconds === "number" && Number.isFinite(seconds) && seconds > 0) return seconds;
+  return metres / (DRIVING.FALLBACK_MPH * 1609.344 / 3600);
+}
+
+/** Driver time there and back, rounded to whole pounds. */
+export function drivingPence(seconds: number) {
+  return Math.round((seconds / 3600) * DRIVING.PENCE_PER_HOUR / 100) * 100;
 }
 
 // Return only combined setup prices and the retail finish rate.
 export async function setupFor(postcode: string): Promise<Setup> {
   const code = normalisePostcode(postcode);
   if (!code) throw new Error("Invalid postcode");
-  const { metres, town } = await returnMetres(code);
-  const adjustment = roundJourney(metres, PENCE_PER_MILE);
+  const { metres, seconds, town } = await returnMetres(code);
+  // Fuel plus driving time, both ways.
+  const adjustment = roundJourney(metres, PENCE_PER_MILE) + drivingPence(seconds);
   return {
     standard: PRICING.SETUP * 100 + adjustment,
     first: PRICING.NEW_CUSTOMER ? PRICING.NEW_CUSTOMER.SETUP * 100 + adjustment : null,

@@ -16,7 +16,7 @@ function route(legs: number[]) {
   vi.stubEnv("GOOGLE_ROUTES_API_KEY", "test");
   const fetcher = vi.fn()
     .mockResolvedValueOnce(Response.json({ result: { postcode: "M1 1AE", country: "England", latitude: 53.48, longitude: -2.23 } }))
-    .mockResolvedValueOnce(Response.json({ routes: [{ legs: legs.map(distanceMeters => ({ distanceMeters })) }] }));
+    .mockResolvedValueOnce(Response.json({ routes: [{ legs: legs.map(distanceMeters => ({ distanceMeters, duration: "3600s" })) }] }));
   vi.stubGlobal("fetch", fetcher);
   return fetcher;
 }
@@ -33,21 +33,22 @@ describe("installation prices", () => {
     expect(roundJourney(1609.344 * 2, 36.37)).toBe(100);
     expect(() => roundJourney(NaN, 36)).toThrow();
   });
-  it("combines both road legs into setup for both rates, without exposing mileage", async () => {
+  it("combines both road legs and 2 h of driving (£25/h) into setup for both rates", async () => {
     const f = route([80000, 83000]);
     const setup = await setupFor("M11AE");
-    expect(setup).toEqual({standard:23400,first:18700,lacquerRate:1440,perM2:true});
+    expect(setup).toEqual({standard:28400,first:23700,lacquerRate:1440,perM2:true});
     const body = JSON.parse(f.mock.calls[1][1].body);
     expect(body.origin).toEqual(body.destination);
     expect(body.intermediates).toHaveLength(1);
     expect(body.travelMode).toBe("DRIVE");
+    expect(f.mock.calls[1][1].headers["X-Goog-FieldMask"]).toContain("routes.legs.duration");
     const plain = installationPrice(quote(150,200),setup,false);
-    expect(plain.standard.pricePence).toBe(52500);
-    expect(plain.first?.pricePence).toBe(33700);
+    expect(plain.standard.pricePence).toBe(57500);
+    expect(plain.first?.pricePence).toBe(38700);
     const sealed = installationPrice(quote(150,200),setup,true);
     expect(sealed.coat).toBe(4320);
-    expect(sealed.standard.pricePence).toBe(56820);
-    expect(sealed.first?.pricePence).toBe(38020);
+    expect(sealed.standard.pricePence).toBe(61820);
+    expect(sealed.first?.pricePence).toBe(43020);
   });
   it("charges no mileage at the base and rounds fractional areas to pennies", async () => {
     vi.stubEnv("GOOGLE_ROUTES_API_KEY","test");
@@ -62,5 +63,14 @@ describe("installation prices", () => {
     await expect(setupFor("M11AE")).rejects.toThrow();
     vi.stubGlobal("fetch",vi.fn().mockResolvedValue(new Response(null,{status:404})));
     await expect(setupFor("ZZ99 9ZZ")).rejects.toThrow();
+  });
+});
+
+describe("driving time", () => {
+  it("charges £25 per hour there and back, rounded to whole pounds", async () => {
+    const { drivingPence } = await import("./setup");
+    expect(drivingPence(7200)).toBe(5000); // 2 h
+    expect(drivingPence(5400)).toBe(3800); // 1.5 h = £37.50 → £38
+    expect(drivingPence(0)).toBe(0);
   });
 });

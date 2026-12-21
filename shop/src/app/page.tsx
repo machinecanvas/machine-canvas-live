@@ -27,7 +27,7 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
             Pick a design, choose your install date and pay online. We print it directly onto your wall or floor. Installation is included. Your postcode determines the setup fee.
           </p>
           <p className="mt-4 font-mono text-xs text-zinc-500">
-            £{PRICING.PER_M2} per m² + setup from £{PRICING.SETUP} (plus £{PRICING.PREP_PER_M2}/m² image prep and fuel from your postcode). Every design can be printed at any size.
+            £{PRICING.PER_M2} per m² + setup from £{PRICING.SETUP} (plus £{PRICING.PREP_PER_M2}/m² image prep and travel from your postcode). Every design can be printed at any size.
           </p>
           {PRICING.NEW_CUSTOMER && (
             <p className="mt-3 inline-block rounded-full border border-cyan px-3 py-2 font-mono text-xs uppercase tracking-widest text-cyan">

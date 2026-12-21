@@ -39,6 +39,9 @@ export const EXTRAS = [
 ] as const;
 export type ExtraId = (typeof EXTRAS)[number]["id"];
 
+// Driving time, there and back, charged into the setup fee (from the Routes API).
+export const DRIVING = { PENCE_PER_HOUR: 2500, FALLBACK_MPH: 50 };
+
 export const BOOKING = {
   TIMEZONE: "Europe/London",
   NOTICE_DAYS: 4, // standard: dates within this many days cannot be booked (first date = today + 5)
