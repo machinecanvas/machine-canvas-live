@@ -47,7 +47,7 @@ it("requires a private proof path and positive measurements", () => {
   expect(PlacementSchema.safeParse({ ...placement, proof: "https://example.org/a.jpg" }).success).toBe(false);
   expect(targetPixels(150, 100)).toBe(5906);
 });
-it("omits personal contact details and files from texts and skips unpaid or already sent bookings", async () => {
+it("sends the owner the date, time, cost, address, phone and picture, but never the customer email", async () => {
   const b = {
     id: "12345678-abcdef",
     date: "2027-02-01",
@@ -57,15 +57,20 @@ it("omits personal contact details and files from texts and skips unpaid or alre
     height_cm: 200,
     install_address: "1 Example Street\nM1 1AE",
     customer_email: "contact@example.org",
+    customer_name: "Sam Example",
+    customer_phone: "07700 900123",
     amount_pence: 38020,
     status: "held",
   } as Booking;
   expect(ownerMessage(b)).toContain("Afternoon");
-  expect(ownerMessage(b)).not.toMatch(/Example Street|contact@|https:/);
-  expect(ownerMessage(b, null, "Manchester")).toContain("Manchester M1 1AE");
+  expect(ownerMessage(b)).toContain("Address: 1 Example Street, M1 1AE");
+  expect(ownerMessage(b)).toContain("Phone: 07700 900123");
+  expect(ownerMessage(b)).toContain("Cost: £380.20 paid");
+  expect(ownerMessage(b)).not.toMatch(/contact@|https:/);
+  expect(ownerMessage(b, null, "Manchester")).toContain("1 Example Street, Manchester, M1 1AE");
   const withArt = ownerMessage(b, "https://files.example/art.png?token=x");
   expect(withArt).toContain("https://files.example/art.png?token=x");
-  expect(withArt).not.toMatch(/Example Street|contact@/);
+  expect(withArt).not.toMatch(/contact@/);
   await sendOwnerSms(b);
   await sendOwnerSms({ ...b, status: "paid", sms_sid: "SM123" });
 });

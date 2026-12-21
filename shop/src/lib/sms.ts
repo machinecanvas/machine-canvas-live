@@ -1,28 +1,37 @@
 import "server-only";
 import { supabaseAdmin } from "./supabase/admin";
-import { slotLabel } from "./dates";
+import { formatLongDate, slotLabel } from "./dates";
+import { SLOTS } from "@/config";
 import { formatGBP } from "./pricing";
 import { signedDownloadUrl } from "./uploads";
 import { townFor } from "./setup";
 import type { Booking } from "./types";
 
 export function ownerMessage(b: Booking, artworkUrl?: string | null, town?: string) {
+  const slot = b.slot in SLOTS ? SLOTS[b.slot as keyof typeof SLOTS] : null;
+  const extras = [
+    b.size_label?.includes("Protective lacquer") && "lacquer",
+    b.size_label?.includes("Exterior weatherproofing") && "weatherproofing",
+    b.size_label?.includes("Express turnaround") && "EXPRESS",
+    b.size_label?.includes("Full design service") && "design service",
+  ].filter(Boolean);
+  const address = b.install_address.split("\n").map((l) => l.trim()).filter(Boolean);
+  if (town && !address.some((l) => l.toLowerCase().includes(town.toLowerCase()))) address.splice(-1, 0, town);
   return [
-    "Machine Canvas paid " + b.id.slice(0, 8).toUpperCase(),
-    b.date + " " + slotLabel(b.slot).replace("–", "-"),
-    b.category +
-      " " +
-      Number(b.width_cm) +
-      "x" +
-      Number(b.height_cm) +
-      "cm" +
-      (b.size_label?.includes("Protective lacquer") ? " + lacquer" : "") +
-      (b.size_label?.includes("Exterior weatherproofing") ? " + weatherproof" : "") +
-      (b.size_label?.includes("Express turnaround") ? " + EXPRESS" : "") +
-      (b.size_label?.includes("Full design service") ? " + design" : ""),
-    [town, b.install_address.split("\n").at(-1)].filter(Boolean).join(" "),
-    formatGBP(b.amount_pence),
-    artworkUrl ? "Artwork (link works 7 days):\n" + artworkUrl : "See email for address and files.",
+    `NEW BOOKING - PAID ${formatGBP(b.amount_pence)}`,
+    `Ref ${b.id.slice(0, 8).toUpperCase()}`,
+    "",
+    `Date: ${formatLongDate(b.date)}`,
+    `Time: ${slot ? `${slot.label} ${slot.start}-${slot.end}` : slotLabel(b.slot)}`,
+    "",
+    `Name: ${b.customer_name ?? ""}`.trimEnd(),
+    `Phone: ${b.customer_phone ?? ""}`.trimEnd(),
+    `Address: ${address.join(", ")}`,
+    "",
+    `Job: ${b.category} ${Number(b.width_cm)} x ${Number(b.height_cm)} cm${extras.length ? " + " + extras.join(" + ") : ""}`,
+    `Cost: ${formatGBP(b.amount_pence)} paid`,
+    "",
+    artworkUrl ? "Picture (link works 7 days):\n" + artworkUrl : "Picture: see the booking email.",
   ].join("\n");
 }
 
