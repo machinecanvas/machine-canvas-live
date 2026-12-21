@@ -261,8 +261,9 @@ export function CheckoutForm({
             <input name="name" required maxLength={120} autoComplete="name" className="field" />
           </label>
           <label>
-            <span className="mono-label label">Phone</span>
-            <input name="phone" required type="tel" maxLength={40} autoComplete="tel" className="field" />
+            <span className="mono-label label">Best contact number</span>
+            <input name="phone" required type="tel" maxLength={40} autoComplete="tel" placeholder="e.g. 07700 900123" className="field" />
+            <span className="mt-1 block text-xs text-zinc-400">We&apos;ll call or text to confirm access and timings.</span>
           </label>
           <label className="sm:col-span-2">
             <span className="mono-label label">Email</span>
