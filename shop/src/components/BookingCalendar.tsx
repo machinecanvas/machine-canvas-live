@@ -28,6 +28,7 @@ type Props = {
   value: SlotChoice;
   onChange: (v: SlotChoice) => void;
   refreshKey?: number;
+  express?: boolean;
 };
 
 export function BookingCalendar(props: Props) {
@@ -99,7 +100,7 @@ export function BookingCalendar(props: Props) {
   );
 }
 
-function MonthGrid({ firstMonth, lastMonth, value, onChange, refreshKey = 0 }: Props) {
+function MonthGrid({ firstMonth, lastMonth, value, onChange, refreshKey = 0, express = false }: Props) {
   const [month, setMonth] = useState(value?.date.slice(0, 7) ?? firstMonth);
   const [days, setDays] = useState<DayAvailability[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -162,7 +163,9 @@ function MonthGrid({ firstMonth, lastMonth, value, onChange, refreshKey = 0 }: P
               <div key={`s${i}`} className="aspect-square animate-pulse rounded-[10px] bg-zinc-900" />
             ))
           : days?.map((d) => {
-              const free = Object.values(d.slots).filter((s) => s === "available").length;
+              const open = Object.values(d.slots).filter((s) => s === "available").length;
+              const locked = !!d.expressOnly && !express && open > 0;
+              const free = locked ? 0 : open;
               const active = selectedDate === d.date;
               return (
                 <button
@@ -179,9 +182,13 @@ function MonthGrid({ firstMonth, lastMonth, value, onChange, refreshKey = 0 }: P
                         ? "cursor-not-allowed border-transparent text-zinc-700 line-through"
                         : "border-zinc-700 hover:border-cyan"
                   }`}
-                  aria-label={`${d.date}, ${free} slot${free === 1 ? "" : "s"} available`}
+                  aria-label={locked ? `${d.date}, Express only` : `${d.date}, ${free} slot${free === 1 ? "" : "s"} available`}
+                  title={locked ? "Express only: tick Express turnaround to book this date" : undefined}
                 >
                   {Number(d.date.slice(8))}
+                  {d.expressOnly && open > 0 && (
+                    <span className={`absolute right-0.5 top-0 text-[10px] ${locked ? "opacity-60" : ""}`} aria-hidden="true">⚡</span>
+                  )}
                   {free > 0 && !active && (
                     <span className="absolute bottom-1 left-1/2 flex -translate-x-1/2 gap-0.5">
                       {Array.from({ length: free }, (_, i) => (
@@ -194,6 +201,11 @@ function MonthGrid({ firstMonth, lastMonth, value, onChange, refreshKey = 0 }: P
             })}
       </div>
 
+      {days?.some((d) => d.expressOnly && Object.values(d.slots).includes("available")) && (
+        <p className="mt-3 text-center text-xs text-zinc-300">
+          ⚡ {express ? "Express dates unlocked." : "Express only. Tick Express turnaround to book these sooner dates."}
+        </p>
+      )}
       {error && <p className="mt-4 text-sm text-magenta">{error}</p>}
 
       {!selectedDay && !error && <p className="mt-3 text-center text-sm text-zinc-300">Select a day to see available slots.</p>}

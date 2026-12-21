@@ -3,7 +3,7 @@ import { SLOTS, type Slot } from "@/config";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { busyIntervals } from "@/lib/gcal";
 import { holidayDates, weeklyBlockedSlots } from "@/lib/holidays";
-import { bookableRange, daysInMonth, isBookableDate, localToUtc, slotWindow } from "@/lib/dates";
+import { bookableRange, daysInMonth, isBookableDate, isExpressOnlyDate, localToUtc, slotWindow } from "@/lib/dates";
 import type { DayAvailability } from "@/lib/types";
 
 const SLOT_KEYS = Object.keys(SLOTS) as Slot[];
@@ -41,7 +41,8 @@ export async function monthAvailability(month: string): Promise<DayAvailability[
   }
 
   return days.map((date) => {
-    const bookable = isBookableDate(date) && !holidays.has(date);
+    // Includes Express-only dates; the calendar and checkout only allow those with Express.
+    const bookable = isBookableDate(date, new Date(), true) && !holidays.has(date);
     const weekly = weeklyBlockedSlots(date);
     const slots = {} as DayAvailability["slots"];
     for (const slot of SLOT_KEYS) {
@@ -49,12 +50,12 @@ export async function monthAvailability(month: string): Promise<DayAvailability[
       const clash = busy.some((i) => i.start < end && i.end > start);
       slots[slot] = bookable && !clash && !weekly.includes(slot) && !taken.has(`${date}:${slot}`) ? "available" : "unavailable";
     }
-    return { date, bookable, slots };
+    return { date, bookable, expressOnly: isExpressOnlyDate(date), slots };
   });
 }
 
-export async function isSlotAvailable(date: string, slot: Slot): Promise<boolean> {
-  if (!isBookableDate(date)) return false;
+export async function isSlotAvailable(date: string, slot: Slot, express = false): Promise<boolean> {
+  if (!isBookableDate(date, new Date(), express)) return false;
   const month = date.slice(0, 7);
   const day = (await monthAvailability(month)).find((d) => d.date === date);
   return day?.slots[slot] === "available";

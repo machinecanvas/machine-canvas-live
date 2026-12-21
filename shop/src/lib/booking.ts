@@ -144,7 +144,14 @@ export async function startCheckout(input: CheckoutInput): Promise<string> {
   if (item.price.overMaxArea) {
     throw new BookingError(`Jobs over ${BOOKING.MAX_AREA_M2_PER_SLOT} m² need a site survey. Please contact us for a quote.`);
   }
-  if (!isBookableDate(input.date)) throw new BookingError("That date can't be booked. Please choose another.");
+  const express = (input.extras ?? []).includes("express");
+  if (!isBookableDate(input.date, new Date(), express)) {
+    throw new BookingError(
+      isBookableDate(input.date, new Date(), true)
+        ? "That date needs Express turnaround. Tick Express or choose a later date."
+        : "That date can't be booked. Please choose another.",
+    );
+  }
 
   const lines = input.customer.address.trim().split(/\r?\n/);
   const postcode = normalisePostcode(lines.pop() ?? "");
@@ -161,7 +168,7 @@ export async function startCheckout(input: CheckoutInput): Promise<string> {
   }
 
   await expireStaleHolds({ date: input.date, slot: input.slot });
-  if (!(await isSlotAvailable(input.date, input.slot))) {
+  if (!(await isSlotAvailable(input.date, input.slot, express))) {
     throw new BookingError("Sorry, that slot has just been taken. Please choose another.");
   }
 

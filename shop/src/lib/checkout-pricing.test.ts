@@ -92,3 +92,11 @@ it("adds extras after the discount: weatherproofing per m², design flat", async
 it("rejects a quote that leaves out a chosen extra", async () => {
   await expect(startCheckout({...order, extras:["express"]})).rejects.toThrow(/quote has changed/);
 });
+
+it("only lets Express book inside the standard notice period", async () => {
+  const soon = new Date(Date.now() + 2 * 86400000).toISOString().slice(0, 10);
+  // The dates mock always says bookable, so check the real rule directly.
+  const { isBookableDate } = await vi.importActual<typeof import("./dates")>("./dates");
+  expect(isBookableDate(soon)).toBe(false);
+  expect(isBookableDate(soon, new Date(), true)).toBe(true);
+});

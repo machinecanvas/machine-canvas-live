@@ -25,15 +25,21 @@ export function daysInMonth(month: string): string[] {
 }
 
 /** First bookable date (today + notice period) and last bookable date. */
-export function bookableRange(now = new Date()): { first: string; last: string } {
+export function bookableRange(now = new Date(), express = false): { first: string; last: string } {
   const today = todayLocal(now);
-  return { first: addDays(today, BOOKING.NOTICE_DAYS + 1), last: addDays(today, BOOKING.MAX_DAYS_AHEAD) };
+  const notice = express ? BOOKING.EXPRESS_NOTICE_DAYS : BOOKING.NOTICE_DAYS;
+  return { first: addDays(today, notice + 1), last: addDays(today, BOOKING.MAX_DAYS_AHEAD) };
 }
 
-export function isBookableDate(date: string, now = new Date()): boolean {
+export function isBookableDate(date: string, now = new Date(), express = false): boolean {
   if (!DATE_RE.test(date)) return false;
-  const { first, last } = bookableRange(now);
+  const { first, last } = bookableRange(now, express);
   return date >= first && date <= last;
+}
+
+/** Bookable only with Express turnaround (inside the standard notice period). */
+export function isExpressOnlyDate(date: string, now = new Date()): boolean {
+  return isBookableDate(date, now, true) && !isBookableDate(date, now);
 }
 
 /** Offset in minutes of the business timezone from UTC at the given instant. */

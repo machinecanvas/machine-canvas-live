@@ -31,14 +31,15 @@ export const WEATHERPROOF_PENCE_PER_M2 = Math.round(
 // Optional extras, added after any new-customer discount. perM2 extras scale with the printed area.
 export const EXTRAS = [
   { id: "weatherproof", label: "Exterior weatherproofing", pence: WEATHERPROOF_PENCE_PER_M2, perM2: true, note: "Two coats of protective lacquer for outdoor walls and floors." },
-  { id: "express", label: "Express turnaround", pence: 15000, perM2: false, note: "Priority artwork prep and scheduling." },
+  { id: "express", label: "Express turnaround", pence: 15000, perM2: false, note: "Book from tomorrow instead of 5 days ahead, plus your artwork proof within 24 hours." },
   { id: "design", label: "Full design service", pence: 10000, perM2: false, note: "We design or adapt the artwork with you before printing." },
 ] as const;
 export type ExtraId = (typeof EXTRAS)[number]["id"];
 
 export const BOOKING = {
   TIMEZONE: "Europe/London",
-  NOTICE_DAYS: 2, // dates within this many days from today cannot be booked
+  NOTICE_DAYS: 4, // standard: dates within this many days cannot be booked (first date = today + 5)
+  EXPRESS_NOTICE_DAYS: 0, // express turnaround: bookable from tomorrow
   MAX_DAYS_AHEAD: 180,
   HOLD_MINUTES: 10,
   MAX_AREA_M2_PER_SLOT: 15,

@@ -51,4 +51,4 @@ export type Booking = {
 export type Blockout = { id: string; date: string; slot: Slot | null; reason: string };
 
 export type SlotState = "available" | "unavailable";
-export type DayAvailability = { date: string; bookable: boolean; slots: Record<Slot, SlotState> };
+export type DayAvailability = { date: string; bookable: boolean; expressOnly?: boolean; slots: Record<Slot, SlotState> };

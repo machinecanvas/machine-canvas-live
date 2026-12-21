@@ -1,6 +1,7 @@
 "use client";
 
 import { extrasFor, installationPrice } from "@/lib/installation";
+import { isExpressOnlyDate } from "@/lib/dates";
 import { useSetup } from "./useSetup";
 import { useState } from "react";
 import { BOOKING, BUSINESS, EXTRAS, type ExtraId } from "@/config";
@@ -49,6 +50,9 @@ export function CheckoutForm({
   const [postcode, setPostcode] = useState("");
   const [lacquer, setLacquer] = useState(false);
   const [extras, setExtras] = useState<ExtraId[]>([]);
+  const express = extras.includes("express");
+  // Unticking Express drops a date that only Express can book.
+  if (choice && !express && isExpressOnlyDate(choice.date)) setChoice(null);
   const { setup, message, failed, retry } = useSetup(postcode);
   const totals = price && setup ? installationPrice(price, setup, lacquer, extras) : null;
 
@@ -177,7 +181,7 @@ export function CheckoutForm({
                           {x.perM2 ? ` ${formatGBP(x.pence)}/m².` : ""}
                         </span>
                       </span>
-                      <span className="font-semibold text-cyan">+{formatGBP(x.amount)}</span>
+                      <span className="whitespace-nowrap font-semibold text-cyan">+{formatGBP(x.amount)}</span>
                     </label>
                   ))}
                   <div className="rounded-[18px] border border-zinc-800 bg-zinc-900/60 p-5" aria-live="polite">
@@ -235,10 +239,10 @@ export function CheckoutForm({
       <section>
         <h2 className="mb-1 text-xl">2. Pick your installation date</h2>
         <p className="mb-4 text-sm text-zinc-400">
-          Dates need at least {BOOKING.NOTICE_DAYS} days' notice. Your slot is
-          held for {BOOKING.HOLD_MINUTES} minutes while you pay.
+          Standard bookings start {BOOKING.NOTICE_DAYS + 1} days from today. Need it sooner? Add Express turnaround to unlock
+          dates from tomorrow (marked ⚡). Your slot is held for {BOOKING.HOLD_MINUTES} minutes while you pay.
         </p>
-        <BookingCalendar firstMonth={firstMonth} lastMonth={lastMonth} value={choice} onChange={setChoice} refreshKey={refreshKey} />
+        <BookingCalendar firstMonth={firstMonth} lastMonth={lastMonth} value={choice} onChange={setChoice} refreshKey={refreshKey} express={express} />
       </section>
 
       <section>

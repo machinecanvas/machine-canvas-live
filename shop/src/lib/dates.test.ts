@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addDays, bookableRange, daysInMonth, isBookableDate, localToUtc, todayLocal } from "./dates";
+import { addDays, bookableRange, daysInMonth, isBookableDate, isExpressOnlyDate, localToUtc, todayLocal } from "./dates";
 
 describe("dates", () => {
   it("converts UK wall-clock time to UTC across DST", () => {
@@ -14,10 +14,20 @@ describe("dates", () => {
 
   it("enforces the notice period", () => {
     const now = new Date("2026-10-01T10:00:00Z");
-    expect(bookableRange(now).first).toBe("2026-10-04");
-    expect(isBookableDate("2026-10-03", now)).toBe(false);
-    expect(isBookableDate("2026-10-04", now)).toBe(true);
+    expect(bookableRange(now).first).toBe("2026-10-06");
+    expect(isBookableDate("2026-10-05", now)).toBe(false);
+    expect(isBookableDate("2026-10-06", now)).toBe(true);
     expect(isBookableDate("2026-09-30", now)).toBe(false);
+  });
+
+  it("lets Express book from tomorrow and marks those dates", () => {
+    const now = new Date("2026-10-01T10:00:00Z");
+    expect(bookableRange(now, true).first).toBe("2026-10-02");
+    expect(isBookableDate("2026-10-01", now, true)).toBe(false);
+    expect(isBookableDate("2026-10-02", now, true)).toBe(true);
+    expect(isExpressOnlyDate("2026-10-02", now)).toBe(true);
+    expect(isExpressOnlyDate("2026-10-05", now)).toBe(true);
+    expect(isExpressOnlyDate("2026-10-06", now)).toBe(false);
   });
 
   it("lists days in a month and adds days", () => {
