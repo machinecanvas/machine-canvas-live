@@ -32,7 +32,7 @@
     .vid-section{padding-top:130px;padding-bottom:80px;text-align:center}
     .vid-cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:28px}
     .more-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:18px;margin-top:20px;text-align:left}
-    .more-card video{width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:14px;background:#000;display:block}
+    .more-card video,.more-card iframe{width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:14px;background:#000;display:block;border:0}
     .more-card h3{color:#fff;font-size:1.05rem;margin:10px 0 2px}
     .more-card p{color:#a1a1aa;font-size:.9rem;margin:0}
   </style>
@@ -95,6 +95,7 @@
         <p class="mono-label text-cyan">More videos</p>
         <h2 style="color:#fff;font-size:1.7rem;margin:10px 0 0;">See more of our work</h2>
         <div class="more-grid">
+          <div class="more-card"><iframe src="https://www.tiktok.com/player/v1/7717628351422205217?music_info=0&description=0&rel=0" title="Machine Canvas wall printing on TikTok" loading="lazy" allow="encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe><h3>Latest from our TikTok</h3><p>Fresh off the printer. <a href="https://www.tiktok.com/@wallandfloorprinting_uk/video/7717628351422205217" target="_blank" rel="noopener" style="color:var(--cyan);">Watch on TikTok &rarr;</a></p></div>
           <div class="more-card"><video src="/media/aquarium-window-print.mp4" poster="/media/aquarium-window-print-poster.jpg" controls playsinline preload="none"></video><h3>Aquarium porthole mural</h3><p>An underwater porthole scene, printed from start to finish.</p></div>
           <div class="more-card"><video src="/media/spaceman-bedroom-print.mp4" poster="/media/spaceman-bedroom-print-poster.jpg" controls playsinline preload="none"></video><h3>Spaceman bedroom mural</h3><p>A full-wall space scene printed in a child's bedroom.</p></div>
           <div class="more-card"><video src="/media/relief.mp4" poster="/media/relief-poster.jpg" controls playsinline preload="none"></video><h3>3D relief printing</h3><p>Raised, textured prints you can feel.</p></div>
