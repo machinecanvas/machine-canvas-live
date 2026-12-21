@@ -13,7 +13,7 @@ export const CATEGORIES: Category[] = ["wall", "floor", "buddha"];
 export const PRICING = {
   // One price for everyone. Setup = SETUP (equipment, lifting, set-up and pack-down)
   // + PREP_PER_M2 × area (image preparation and upscaling to print size) + fuel from the postcode.
-  SETUP: 120, // £ per job
+  SETUP: 150, // £ per job: ~2 h of labour at £50/h (lifting, rigging, set-up, pack-down) + ~£50 equipment and van
   PREP_PER_M2: 8, // £ per m²
   PER_M2: 50, // £ per m² printed
   NEW_CUSTOMER: null, // first-booking offer switched off; e.g. { SETUP: 100, PER_M2: 45 }
@@ -33,9 +33,9 @@ export const WEATHERPROOF_PENCE_PER_M2 = Math.round(
 
 // Optional extras, added after any new-customer discount. perM2 extras scale with the printed area.
 export const EXTRAS = [
-  { id: "weatherproof", label: "Exterior weatherproofing", pence: WEATHERPROOF_PENCE_PER_M2, perM2: true, note: "Two coats of protective lacquer for outdoor walls and floors." },
-  { id: "express", label: "Express turnaround", pence: 15000, perM2: false, note: "Book from tomorrow instead of 5 days ahead, plus your artwork proof within 24 hours." },
-  { id: "design", label: "Full design service", pence: 10000, perM2: false, note: "We design or adapt the artwork with you before printing." },
+  { id: "weatherproof", label: "Exterior weatherproofing", pence: WEATHERPROOF_PENCE_PER_M2, wasPence: 0, perM2: true, note: "Two coats of protective lacquer for outdoor walls and floors." },
+  { id: "express", label: "Express turnaround", pence: 15000, wasPence: 0, perM2: false, note: "Book from tomorrow instead of 5 days ahead, plus your artwork proof within 24 hours." },
+  { id: "design", label: "Full design service", pence: 0, wasPence: 10000, perM2: false, note: "Free on every booking: we design or adapt the artwork with you before printing." },
 ] as const;
 export type ExtraId = (typeof EXTRAS)[number]["id"];
 

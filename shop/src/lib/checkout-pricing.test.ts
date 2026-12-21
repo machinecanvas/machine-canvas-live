@@ -85,10 +85,10 @@ it("prices the artwork area independently of the approved wall size",async()=>{
   expect(mock.hold).toHaveBeenCalledWith(expect.objectContaining({p_amount_pence:38020,p_custom_upload_path:"a.jpg"}));
 });
 
-it("adds extras after the discount: weatherproofing per m², design flat", async () => {
-  await startCheckout({...order, extras:["weatherproof","design"], expectedStandard:56820+3713*3+10000, expectedFirst:38020+3713*3+10000});
+it("adds extras after the discount: weatherproofing per m², design service free", async () => {
+  await startCheckout({...order, extras:["weatherproof","design"], expectedStandard:56820+3713*3, expectedFirst:38020+3713*3});
   expect(mock.hold).toHaveBeenCalledWith(expect.objectContaining({
-    p_amount_pence:38020+11139+10000, p_discount_pence:18800,
+    p_amount_pence:38020+11139, p_discount_pence:18800,
     p_size_label:"Large · Protective lacquer · Exterior weatherproofing · Full design service"}));
   const session = mock.stripe.mock.calls[0][0];
   expect(session.metadata.extras).toBe("weatherproof,design");

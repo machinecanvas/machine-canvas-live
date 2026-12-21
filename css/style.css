@@ -703,3 +703,4 @@ input, textarea, select, .form-field input, .form-field textarea, .form-field se
 .areas-label { color: #fff; margin: 22px 0 12px; }
 .area-chips a.area-chip-all { border-color: var(--cyan); color: var(--cyan); }
 .faq-item .faq-answer a { color: var(--magenta); text-decoration: underline; text-underline-offset: 3px; }
+.promo2-sticker-word b { font-size: clamp(1.3rem, 2.2vw, 1.9rem) !important; letter-spacing: 0; }

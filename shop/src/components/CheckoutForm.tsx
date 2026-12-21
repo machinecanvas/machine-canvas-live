@@ -181,7 +181,15 @@ export function CheckoutForm({
                           {x.perM2 ? ` ${formatGBP(x.pence)}/m².` : ""}
                         </span>
                       </span>
-                      <span className="whitespace-nowrap font-semibold text-cyan">+{formatGBP(x.amount)}</span>
+                      <span className="whitespace-nowrap font-semibold text-cyan">
+                        {x.amount === 0 && x.wasPence ? (
+                          <>
+                            <s className="mr-1 text-zinc-500">{formatGBP(x.wasPence)}</s>FREE
+                          </>
+                        ) : (
+                          <>+{formatGBP(x.amount)}</>
+                        )}
+                      </span>
                     </label>
                   ))}
                   <div className="rounded-[18px] border border-zinc-800 bg-zinc-900/60 p-5" aria-live="polite">
@@ -205,7 +213,7 @@ export function CheckoutForm({
                       {extrasFor(extras, price.areaM2).map((x) => (
                         <div key={x.id} className="flex justify-between gap-3">
                           <dt>{x.label}</dt>
-                          <dd>{formatGBP(x.amount)}</dd>
+                          <dd>{x.amount === 0 ? "FREE" : formatGBP(x.amount)}</dd>
                         </div>
                       ))}
                       <div className="flex items-baseline justify-between gap-3 border-t border-zinc-700 pt-4 font-bold">

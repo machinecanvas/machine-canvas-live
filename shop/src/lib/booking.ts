@@ -239,7 +239,7 @@ export async function startCheckout(input: CheckoutInput): Promise<string> {
                   `${item.sizeLabel ? `${item.sizeLabel}, ` : ""}${size}. Installation ${when}. We’ll confirm the start time after booking.`,
                   discountPence ? `New customer price applied (normally ${formatGBP(fullPence)}).` : "",
                   input.lacquer ? `Protective lacquer included (${formatGBP(totals.coat)}).` : "Without lacquer.",
-                  ...extras.map((x) => `${x.label} included (${formatGBP(x.amount)}).`),
+                  ...extras.map((x) => x.amount ? `${x.label} included (${formatGBP(x.amount)}).` : `${x.label} included free.`),
                 ]
                   .filter(Boolean)
                   .join(" "),
