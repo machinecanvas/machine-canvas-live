@@ -23,7 +23,7 @@
   <link rel="preconnect" href="https://api.fontshare.com" />
   <link href="https://api.fontshare.com/v2/css?f[]=cabinet-grotesk@800,700,500,900&display=swap" rel="stylesheet" />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500;700&family=Fraunces:ital,opsz,wght@0,9..144,400..900;1,9..144,400..900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/css/style.css?v=guides-1" />
   <script id="post-jsonld" type="application/ld+json"></script>
   <style>
     .post-hero-image { width: 100%; max-height: 480px; object-fit: cover; margin: 24px 0 32px; background: var(--zinc-800); }
@@ -35,6 +35,9 @@
     .post-body blockquote { border-left: 3px solid var(--cyan); margin: 1.5em 0; padding-left: 1.2em; color: var(--zinc-400); font-style: italic; }
     .post-body pre { background: var(--zinc-950); padding: 16px; overflow-x: auto; }
     .post-body ul, .post-body ol { padding-left: 1.4em; margin: 1em 0; }
+    .post-cta { max-width: 760px; margin: 48px auto 0; padding: 28px; border: 2px solid var(--cyan); border-radius: 24px; color: var(--zinc-300); line-height: 1.7; }
+    .post-cta h2 { color: #fff; margin: 8px 0 10px; }
+    .post-cta a:not(.btn-print) { color: var(--cyan); }
     .post-meta { color: var(--zinc-400); }
     .post-faqs { max-width: 760px; margin: 48px auto 0; }
     .post-faqs details { border-top: 1px solid var(--zinc-800); padding: 16px 0; }
@@ -99,6 +102,12 @@
         <img id="post-hero-image" class="post-hero-image" alt="" hidden />
         <div id="post-body" class="post-body"></div>
         <div id="post-faqs" class="post-faqs"></div>
+        <aside class="post-cta">
+          <p class="mono-label text-cyan">Machine Canvas</p>
+          <h2>Want this on your wall?</h2>
+          <p>We're a <a href="/">UK wall printing</a> company based in Lytham St Annes. We print murals, logos and photos straight onto walls and floors for <a href="/commercial">businesses</a> and homes, usually completed the same day. See the <a href="/pricing">prices</a>, check <a href="/locations/">the areas we cover</a>, or put your own image on a photo of your wall in the <a href="/shop/custom">Preview Studio</a>.</p>
+          <p><a class="btn-print btn-cyan" href="/shop/custom">Try the Preview Studio &rarr;</a></p>
+        </aside>
       </article>
     </div>
   </section>
