@@ -692,3 +692,10 @@ input, textarea, select, .form-field input, .form-field textarea, .form-field se
 .mobile-nav a.nav-studio { display: inline-block; margin: 4px 0; }
 .work-carousel-more { text-align: center; margin-top: 28px; }
 .promo2-link { color: var(--cyan); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+/* Homepage areas: compact chips */
+#areas .areas-label { color: #fff; margin: 8px 0 14px; }
+.area-chips { list-style: none; padding: 0; margin: 0 0 28px; display: flex; flex-wrap: wrap; gap: 10px; }
+.area-chips a { display: inline-block; padding: 10px 18px; border: 1px solid var(--zinc-700); border-radius: 999px; color: #fff; text-decoration: none; transition: border-color .2s, color .2s; }
+.area-chips a:hover { border-color: var(--cyan); color: var(--cyan); }
+.areas-cta { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; border: 1px solid var(--zinc-800); border-radius: 24px; padding: 24px; }
+.areas-cta p { flex: 1; min-width: 240px; color: #fff; margin: 0; }
