@@ -91,7 +91,7 @@ export function CustomPrint({ firstMonth, lastMonth }: { firstMonth: string; las
   }
 
   let blockedReason: string | null = null;
-  if (!dimsOk) blockedReason = `Enter a width and height between ${CUSTOM_UPLOAD.MIN_CM} and ${CUSTOM_UPLOAD.MAX_CM} cm.`;
+  if (!dimsOk) blockedReason = `Enter a width of at least ${CUSTOM_UPLOAD.MIN_CM} cm and a height between ${CUSTOM_UPLOAD.MIN_CM} and ${CUSTOM_UPLOAD.MAX_HEIGHT_CM} cm (4 m).`;
   else if (price?.overMaxArea)
     blockedReason = `Areas over ${BOOKING.MAX_AREA_M2_PER_SLOT} m² need a site survey. Please contact us at ${BUSINESS.contactEmail} for a quote.`;
   else if (!upload?.path) blockedReason = uploading ? "Uploading your file…" : "Upload your image to continue.";
@@ -131,11 +131,11 @@ export function CustomPrint({ firstMonth, lastMonth }: { firstMonth: string; las
           <div className="grid grid-cols-2 gap-4">
             <label>
               <span className="mono-label label">Width (cm)</span>
-              <input className="field" inputMode="numeric" type="number" min={CUSTOM_UPLOAD.MIN_CM} max={CUSTOM_UPLOAD.MAX_CM} placeholder="0" value={width} onChange={(e) => setWidth(e.target.value)} />
+              <input className="field" inputMode="numeric" type="number" min={CUSTOM_UPLOAD.MIN_CM} max={CUSTOM_UPLOAD.MAX_WIDTH_CM} placeholder="0" value={width} onChange={(e) => setWidth(e.target.value)} />
             </label>
             <label>
               <span className="mono-label label">Height (cm)</span>
-              <input className="field" inputMode="numeric" type="number" min={CUSTOM_UPLOAD.MIN_CM} max={CUSTOM_UPLOAD.MAX_CM} placeholder="0" value={height} onChange={(e) => setHeight(e.target.value)} />
+              <input className="field" inputMode="numeric" type="number" min={CUSTOM_UPLOAD.MIN_CM} max={CUSTOM_UPLOAD.MAX_HEIGHT_CM} placeholder="0" value={height} onChange={(e) => setHeight(e.target.value)} />
             </label>
           </div>
           {price && (
@@ -182,11 +182,11 @@ export function CustomPrint({ firstMonth, lastMonth }: { firstMonth: string; las
           </div>
           {price && (
             <p className="mt-4 font-display text-3xl font-extrabold">
-              {formatGBP(price.standard.pricePence)} <span className="text-sm font-normal text-zinc-400">inc. VAT &amp; installation</span>
+              From {formatGBP(price.standard.pricePence)}
             </p>
           )}
           {price?.newCustomer && (
-            <p className="mt-1 text-sm text-cyan">First booking with us? {formatGBP(price.newCustomer.pricePence)}</p>
+            <p className="mt-1 text-sm text-cyan">First booking from {formatGBP(price.newCustomer.pricePence)}</p>
           )}
         </section>
 

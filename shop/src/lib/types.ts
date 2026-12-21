@@ -41,6 +41,8 @@ export type Booking = {
   amount_pence: number; // charged, after discount
   discount_pence: number;
   calendar_event_id: string | null;
+  placement?: import("./placement").Placement | null;
+  sms_sid?: string | null;
   emails_sent_at: string | null;
   refunded_at: string | null;
   created_at: string;

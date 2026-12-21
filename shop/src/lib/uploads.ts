@@ -65,7 +65,8 @@ export async function inspectUpload(path: string): Promise<UploadInspection> {
   }
   const expected = mime === "image/png" ? "png" : "jpg";
   if (dims.type !== expected || !dims.width || !dims.height) throw new Error("File contents don't match its type");
-  return { mime, bytes, pxW: dims.width, pxH: dims.height };
+  const rotated = (dims.orientation ?? 1) >= 5;
+  return { mime, bytes, pxW: rotated ? dims.height : dims.width, pxH: rotated ? dims.width : dims.height };
 }
 
 export function uploadDpi(u: UploadInspection, widthCm: number, heightCm: number): { dpi: number | null; verdict: DpiVerdict } {

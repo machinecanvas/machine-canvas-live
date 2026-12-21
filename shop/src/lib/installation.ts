@@ -1,0 +1,35 @@
+import type { Quote } from "./pricing";
+
+export function normalisePostcode(value: string) {
+  const compact = value.trim().toUpperCase().replace(/ +/g, "");
+  if (!/^[A-Z]{1,2}\d[A-Z\d]?\d[A-Z]{2}$/.test(compact)) return "";
+  return compact.slice(0, -3) + " " + compact.slice(-3);
+}
+
+export type Setup = {
+  standard: number;
+  first: number | null;
+  lacquerRate: number;
+  perM2: boolean;
+  town?: string; // shown next to the postcode
+};
+
+export function installationPrice(price: Quote, setup: Setup, lacquer: boolean) {
+  const coat = Math.round(setup.lacquerRate * (setup.perM2 ? price.areaM2 : 1));
+  function total(areaPence: number, setupPence: number) {
+    const lacquerPence = lacquer ? coat : 0;
+    return { areaPence, setupPence, lacquerPence, pricePence: areaPence + setupPence + lacquerPence };
+  }
+  return {
+    coat,
+    standard: total(price.standard.areaPence, setup.standard),
+    first: price.newCustomer && setup.first !== null ? total(price.newCustomer.areaPence, setup.first) : null,
+  };
+}
+
+// The route includes both legs. Round only the combined cost to whole pounds.
+export function roundJourney(metres: number, pencePerMile: number) {
+  if (!Number.isFinite(metres) || metres < 0 || !Number.isFinite(pencePerMile) || pencePerMile <= 0)
+    throw new Error("Invalid journey settings");
+  return Math.round(metres * pencePerMile / 160934.4) * 100;
+}

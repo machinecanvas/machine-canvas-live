@@ -7,7 +7,7 @@ export type Slot = "morning" | "evening";
 export const CATEGORIES: Category[] = ["wall", "floor", "buddha"];
 
 // Every print (shop designs and custom uploads) is priced the same way,
-// VAT included: a setup fee plus a rate per m² of print area. Walls and
+// with a base setup fee plus a rate per m² of print area. Walls and
 // floors are priced the same. A customer's first booking (no earlier paid
 // booking with the same email or phone) gets the NEW_CUSTOMER rates instead.
 export const PRICING = {
@@ -17,8 +17,8 @@ export const PRICING = {
 } as { SETUP: number; PER_M2: number; NEW_CUSTOMER: { SETUP: number; PER_M2: number } | null };
 
 export const SLOTS: Record<Slot, { label: string; start: string; end: string }> = {
-  morning: { label: "Morning", start: "09:00", end: "13:00" },
-  evening: { label: "Evening", start: "14:00", end: "18:00" },
+  morning: { label: "Morning", start: "07:00", end: "12:00" },
+  evening: { label: "Afternoon", start: "13:00", end: "18:00" },
 };
 
 export const BOOKING = {
@@ -29,13 +29,32 @@ export const BOOKING = {
   MAX_AREA_M2_PER_SLOT: 15,
 };
 
+// Slots that can never be booked, by weekday (0 = Sunday … 6 = Saturday).
+// Monday, Wednesday and Friday mornings are kept free for medical appointments.
+export const WEEKLY_BLOCKS: Partial<Record<number, Slot[]>> = {
+  1: ["morning"],
+  3: ["morning"],
+  5: ["morning"],
+};
+
+// England and Wales bank holidays plus Christmas and Boxing Day, blocked all day.
+// The live GOV.UK list is also checked; this is the fallback.
+export const HOLIDAYS = [
+  "2026-12-25", "2026-12-26", "2026-12-28",
+  "2027-01-01", "2027-03-26", "2027-03-29", "2027-05-03", "2027-05-31", "2027-08-30",
+  "2027-12-25", "2027-12-26", "2027-12-27", "2027-12-28",
+  "2028-01-03", "2028-04-14", "2028-04-17", "2028-05-01", "2028-05-29", "2028-08-28",
+  "2028-12-25", "2028-12-26",
+];
+
 export const CUSTOM_UPLOAD = {
   MAX_BYTES: 50 * 1024 * 1024,
   MIME_TYPES: ["image/jpeg", "image/png", "application/pdf"],
   WARN_DPI: 100,
   BLOCK_DPI: 50,
   MIN_CM: 20,
-  MAX_CM: 2000,
+  MAX_WIDTH_CM: 10000, // any practical width: wide prints are split into panels
+  MAX_HEIGHT_CM: 400, // the printer reaches 4 m high
 };
 
 export const BUSINESS = {

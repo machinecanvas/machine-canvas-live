@@ -50,11 +50,10 @@ function loadPlaces(): Promise<PlacesLib | null> {
   return placesPromise;
 }
 
-export function AddressFields() {
+export function AddressFields({ postcode, setPostcode }: { postcode: string; setPostcode: (value: string) => void }) {
   const [line1, setLine1] = useState("");
   const [line2, setLine2] = useState("");
   const [town, setTown] = useState("");
-  const [postcode, setPostcode] = useState("");
   const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
@@ -192,17 +191,18 @@ export function AddressFields() {
       </label>
 
       <label>
-        <span className="mono-label label">Postcode</span>
+        <span className="mono-label label">Installation postcode</span>
         <input
           required
           maxLength={10}
-          autoComplete="postal-code"
+          autoComplete="off"
           className="field uppercase"
           pattern="[A-Za-z]{1,2}[0-9][A-Za-z0-9]? ?[0-9][A-Za-z]{2}"
           title="Please enter a valid UK postcode"
           value={postcode}
           onChange={(e) => setPostcode(e.target.value)}
         />
+
         {postcodeBad && <span className="mt-1 block text-xs text-magenta">Please check your postcode.</span>}
       </label>
     </fieldset>

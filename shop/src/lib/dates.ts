@@ -75,6 +75,5 @@ export function formatLongDate(date: string): string {
 }
 
 export function slotLabel(slot: Slot): string {
-  const s = SLOTS[slot];
-  return `${s.label} (${s.start}–${s.end})`;
+  return SLOTS[slot].label;
 }

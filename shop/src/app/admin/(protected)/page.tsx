@@ -1,3 +1,5 @@
+import { PrintExport } from "@/components/PrintExport";
+import { placementText } from "@/lib/placement";
 import Link from "next/link";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { signedDownloadUrl } from "@/lib/uploads";
@@ -22,6 +24,7 @@ export default async function BookingsPage({ searchParams }: { searchParams: Pro
   const { data, error } = await q.limit(200);
   if (error) throw error;
   const bookings = data as (Booking & { products: { title: string } | null })[];
+  const proofs = await Promise.all(bookings.map(b=>b.placement ? signedDownloadUrl(b.placement.proof,3600):null));
   const links = await Promise.all(bookings.map((b) => (b.custom_upload_path ? signedDownloadUrl(b.custom_upload_path, 60 * 60) : null)));
 
   return (
@@ -58,9 +61,13 @@ export default async function BookingsPage({ searchParams }: { searchParams: Pro
                 </p>
                 {links[i] && (
                   <a href={links[i]!} className="mt-2 inline-block text-sm text-cyan underline">
-                    Download customer file
+                    Download original artwork
                   </a>
                 )}
+                {b.placement && <p className="mt-2 text-sm">{placementText(b.placement,b.category)}</p>}
+                {proofs[i] && <a className="mt-1 block text-sm text-cyan underline" href={proofs[i]!}>Download approved room preview</a>}
+                {b.status==="paid" && links[i] && !b.custom_upload_path?.endsWith(".pdf") && <PrintExport url={links[i]!} width={Number(b.width_cm)} height={Number(b.height_cm)} reference={b.id.slice(0,8)}/>}
+                {b.status==="paid" && <p className="mt-2 text-xs text-zinc-400">Email {b.emails_sent_at?"sent":"pending"} · SMS {b.sms_sid?"submitted":"pending"}</p>}
               </div>
               <div className="text-sm">
                 <p className="font-semibold">{b.customer_name}</p>

@@ -5,7 +5,7 @@ export type Rate = { setup: number; perM2: number }; // £
 export type RatedPrice = {
   setupPence: number;
   areaPence: number; // area × rate per m²
-  pricePence: number; // total inc. VAT
+  pricePence: number; // base total before postcode and options
 };
 
 export type Quote = {
@@ -47,9 +47,8 @@ export function newCustomerDiscount(q: Quote): number {
 }
 
 export function validDimensions(widthCm: number, heightCm: number): boolean {
-  return [widthCm, heightCm].every(
-    (v) => Number.isFinite(v) && v >= CUSTOM_UPLOAD.MIN_CM && v <= CUSTOM_UPLOAD.MAX_CM,
-  );
+  const ok = (v: number, max: number) => Number.isFinite(v) && v >= CUSTOM_UPLOAD.MIN_CM && v <= max;
+  return ok(widthCm, CUSTOM_UPLOAD.MAX_WIDTH_CM) && ok(heightCm, CUSTOM_UPLOAD.MAX_HEIGHT_CM);
 }
 
 /** Effective print resolution when an image of the given pixels is stretched to the given size. */

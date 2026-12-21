@@ -2,6 +2,7 @@ import "server-only";
 import { SLOTS, type Slot } from "@/config";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { busyIntervals } from "@/lib/gcal";
+import { holidayDates, weeklyBlockedSlots } from "@/lib/holidays";
 import { bookableRange, daysInMonth, isBookableDate, localToUtc, slotWindow } from "@/lib/dates";
 import type { DayAvailability } from "@/lib/types";
 
@@ -9,7 +10,8 @@ const SLOT_KEYS = Object.keys(SLOTS) as Slot[];
 
 /**
  * Availability for every day in a month ("YYYY-MM"). A slot is free when it is
- * bookable (past the notice period), not blocked out, has no live booking
+ * bookable (past the notice period, not a bank holiday), not blocked out
+ * (one-off blockouts or the weekly blocks in config), has no live booking
  * (paid, or held with an unexpired hold) and does not overlap a busy event in
  * the Google Calendar.
  */
@@ -19,10 +21,11 @@ export async function monthAvailability(month: string): Promise<DayAvailability[
   const last = days[days.length - 1];
   const db = supabaseAdmin();
 
-  const [bookings, blockouts, busy] = await Promise.all([
+  const [bookings, blockouts, busy, holidays] = await Promise.all([
     db.from("bookings").select("date, slot, status, hold_expires_at").gte("date", first).lte("date", last).in("status", ["held", "paid"]),
     db.from("blockouts").select("date, slot").gte("date", first).lte("date", last),
     busyIntervals(localToUtc(first, "00:00"), localToUtc(last, "23:59")),
+    holidayDates(),
   ]);
   if (bookings.error) throw bookings.error;
   if (blockouts.error) throw blockouts.error;
@@ -38,12 +41,13 @@ export async function monthAvailability(month: string): Promise<DayAvailability[
   }
 
   return days.map((date) => {
-    const bookable = isBookableDate(date);
+    const bookable = isBookableDate(date) && !holidays.has(date);
+    const weekly = weeklyBlockedSlots(date);
     const slots = {} as DayAvailability["slots"];
     for (const slot of SLOT_KEYS) {
       const { start, end } = slotWindow(date, slot);
       const clash = busy.some((i) => i.start < end && i.end > start);
-      slots[slot] = bookable && !clash && !taken.has(`${date}:${slot}`) ? "available" : "unavailable";
+      slots[slot] = bookable && !clash && !weekly.includes(slot) && !taken.has(`${date}:${slot}`) ? "available" : "unavailable";
     }
     return { date, bookable, slots };
   });
