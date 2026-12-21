@@ -690,3 +690,5 @@ input, textarea, select, .form-field input, .form-field textarea, .form-field se
 .desktop-nav a.nav-studio, .mobile-nav a.nav-studio { color: var(--ink); background: var(--cyan); padding: 6px 12px; border-radius: 999px; }
 .desktop-nav a.nav-studio:hover, .mobile-nav a.nav-studio:hover { background: var(--yellowk); color: var(--ink); }
 .mobile-nav a.nav-studio { display: inline-block; margin: 4px 0; }
+.work-carousel-more { text-align: center; margin-top: 28px; }
+.promo2-link { color: var(--cyan); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
