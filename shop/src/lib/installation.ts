@@ -1,4 +1,4 @@
-import type { Quote } from "./pricing";
+import { prepPence, type Quote } from "./pricing";
 import { EXTRAS, type ExtraId } from "@/config";
 
 export function normalisePostcode(value: string) {
@@ -33,8 +33,8 @@ export function installationPrice(price: Quote, setup: Setup, lacquer: boolean, 
   return {
     coat,
     extrasPence,
-    standard: total(price.standard.areaPence, setup.standard),
-    first: price.newCustomer && setup.first !== null ? total(price.newCustomer.areaPence, setup.first) : null,
+    standard: total(price.standard.areaPence, setup.standard + prepPence(price.areaM2)),
+    first: price.newCustomer && setup.first !== null ? total(price.newCustomer.areaPence, setup.first + prepPence(price.areaM2)) : null,
   };
 }
 

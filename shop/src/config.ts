@@ -11,10 +11,13 @@ export const CATEGORIES: Category[] = ["wall", "floor", "buddha"];
 // floors are priced the same. A customer's first booking (no earlier paid
 // booking with the same email or phone) gets the NEW_CUSTOMER rates instead.
 export const PRICING = {
-  SETUP: 197, // £ per job
-  PER_M2: 97, // £ per m²
-  NEW_CUSTOMER: { SETUP: 150, PER_M2: 50 }, // first booking; set to null to switch off
-} as { SETUP: number; PER_M2: number; NEW_CUSTOMER: { SETUP: number; PER_M2: number } | null };
+  // One price for everyone. Setup = SETUP (equipment, lifting, set-up and pack-down)
+  // + PREP_PER_M2 × area (image preparation and upscaling to print size) + fuel from the postcode.
+  SETUP: 120, // £ per job
+  PREP_PER_M2: 8, // £ per m²
+  PER_M2: 50, // £ per m² printed
+  NEW_CUSTOMER: null, // first-booking offer switched off; e.g. { SETUP: 100, PER_M2: 45 }
+} as { SETUP: number; PREP_PER_M2: number; PER_M2: number; NEW_CUSTOMER: { SETUP: number; PER_M2: number } | null };
 
 export const SLOTS: Record<Slot, { label: string; start: string; end: string }> = {
   morning: { label: "Morning", start: "07:00", end: "12:00" },

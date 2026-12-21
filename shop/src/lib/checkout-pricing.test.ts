@@ -5,6 +5,12 @@ const mock = vi.hoisted(() => ({
   setup: vi.fn(), hold: vi.fn(), stripe: vi.fn(), returning: false,
 }));
 vi.mock("server-only", () => ({}));
+vi.mock("@/config", async (orig) => ({
+  ...(await orig<typeof import("@/config")>()),
+  // Legacy offer rates so these tests keep covering the new-customer discount path.
+  PRICING: { SETUP: 197, PREP_PER_M2: 0, PER_M2: 97, NEW_CUSTOMER: { SETUP: 150, PER_M2: 50 } },
+}));
+
 vi.mock("./setup", () => ({ setupFor: mock.setup }));
 vi.mock("./availability", () => ({ isSlotAvailable: async () => true }));
 vi.mock("./dates", () => ({ isBookableDate: () => true, formatLongDate: () => "Friday", slotLabel: () => "AM" }));

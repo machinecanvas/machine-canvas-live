@@ -19,8 +19,13 @@ export function areaM2(widthCm: number, heightCm: number): number {
   return (widthCm * heightCm) / 10000;
 }
 
+/** Image preparation, scaled to the printed area, in pence. Part of the setup fee. */
+export function prepPence(area: number): number {
+  return Math.round(area * PRICING.PREP_PER_M2 * 100);
+}
+
 function rated(area: number, rate: Rate): RatedPrice & Rate {
-  const setupPence = Math.round(rate.setup * 100);
+  const setupPence = Math.round(rate.setup * 100) + prepPence(area);
   const areaPence = Math.round(area * rate.perM2 * 100);
   return { ...rate, setupPence, areaPence, pricePence: setupPence + areaPence };
 }
