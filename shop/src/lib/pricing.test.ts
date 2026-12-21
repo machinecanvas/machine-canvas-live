@@ -2,19 +2,19 @@ import { describe, expect, it } from "vitest";
 import { areaM2, dpiVerdict, effectiveDpi, formatGBP, formatM2, newCustomerDiscount, quote, validDimensions } from "./pricing";
 
 describe("quote", () => {
-  it("charges £50 per m² plus a £150 setup and £8 per m² image prep, the same for everyone", () => {
+  it("charges £50 per m² plus a £99 setup and £8 per m² image prep, the same for everyone", () => {
     const q = quote(100, 150); // 1.5 m²
     expect(q.areaM2).toBeCloseTo(1.5);
     expect(q.standard.areaPence).toBe(7500);
-    expect(q.standard.setupPence).toBe(15000 + 1200);
-    expect(q.standard.pricePence).toBe(23700);
+    expect(q.standard.setupPence).toBe(9900 + 1200);
+    expect(q.standard.pricePence).toBe(18600);
     expect(q.newCustomer).toBeNull();
     expect(newCustomerDiscount(q)).toBe(0);
   });
 
   it("prices to the exact penny", () => {
-    // 1.23 m × 4.56 m = 5.6088 m² → 5.6088 × (50 + 8) + 150 = £475.31
-    expect(quote(123, 456).standard.pricePence).toBe(47531);
+    // 1.23 m × 4.56 m = 5.6088 m² → 5.6088 × (50 + 8) + 99 = £424.31
+    expect(quote(123, 456).standard.pricePence).toBe(42431);
   });
 
   it("flags jobs over the per-slot area limit", () => {

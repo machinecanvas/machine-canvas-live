@@ -13,7 +13,7 @@ export const CATEGORIES: Category[] = ["wall", "floor", "buddha"];
 export const PRICING = {
   // One price for everyone. Setup = SETUP (equipment, lifting, set-up and pack-down)
   // + PREP_PER_M2 × area (image preparation and upscaling to print size) + fuel from the postcode.
-  SETUP: 150, // £ per job: ~2 h of labour at £50/h (lifting, rigging, set-up, pack-down) + ~£50 equipment and van
+  SETUP: 99, // £ per job: on-site set-up (lifting, rigging, set-up, pack-down and equipment). Travel is added separately.
   PREP_PER_M2: 8, // £ per m²
   PER_M2: 50, // £ per m² printed
   NEW_CUSTOMER: null, // first-booking offer switched off; e.g. { SETUP: 100, PER_M2: 45 }
