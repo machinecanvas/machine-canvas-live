@@ -709,3 +709,5 @@ input, textarea, select, .form-field input, .form-field textarea, .form-field se
 @media (min-width: 900px) { .guide-list { grid-template-columns: 1fr 1fr; } }
 .guide-list a { display: block; padding: 14px 18px; border: 1px solid var(--zinc-800); border-radius: 16px; color: #fff; text-decoration: none; }
 .guide-list a:hover { border-color: var(--cyan); color: var(--cyan); }
+.form-field input.file-input { padding: 10px; font-size: .9rem; cursor: pointer; }
+.form-field input.file-input::file-selector-button { background: var(--cyan); color: #000; border: 0; border-radius: 10px; padding: 8px 12px; margin-right: 10px; font-weight: 700; cursor: pointer; }

@@ -23,7 +23,7 @@
   <link rel="preconnect" href="https://api.fontshare.com" />
   <link href="https://api.fontshare.com/v2/css?f[]=cabinet-grotesk@800,700,500,900&display=swap" rel="stylesheet" />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500;700&family=Fraunces:ital,opsz,wght@0,9..144,400..900;1,9..144,400..900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/css/style.css?v=guides-1" />
+  <link rel="stylesheet" href="/css/style.css?v=upload-1" />
   <style>
     .contact-columns { gap: 32px; grid-template-columns: minmax(0,1fr); }
     .contact-columns > div { min-width: 0; overflow-wrap: anywhere; }
@@ -84,7 +84,7 @@
 
         <div class="grid contact-columns">
           <div class="crop-frame card">
-            <form name="lead-mockup" method="POST" data-netlify="true" netlify-honeypot="bot-field" action="/thanks">
+            <form name="lead-mockup" method="POST" enctype="multipart/form-data" data-netlify="true" netlify-honeypot="bot-field" action="/thanks">
               <input type="hidden" name="form-name" value="lead-mockup" />
               <p class="hidden-field"><label>Don't fill this out: <input name="bot-field" /></label></p>
 
@@ -128,6 +128,18 @@
                 <textarea id="message" name="message" rows="4" placeholder="Room, idea, rough size…"></textarea>
               </div>
 
+              <div class="form-row">
+                <div class="form-field">
+                  <label for="wall_photo">Photo of your wall or floor <span class="text-zinc-400">(optional)</span></label>
+                  <input id="wall_photo" class="file-input" type="file" name="wall_photo" accept="image/*" />
+                </div>
+                <div class="form-field">
+                  <label for="artwork">Your image or design <span class="text-zinc-400">(optional)</span></label>
+                  <input id="artwork" class="file-input" type="file" name="artwork" accept="image/*" />
+                </div>
+              </div>
+              <p class="text-zinc-400" id="upload-note" style="font-size:.85rem;margin:-6px 0 16px;">Photos from your phone are fine. We'll shrink big files automatically before sending.</p>
+
               <button type="submit" class="btn-print btn-cyan" style="width:100%;justify-content:center;">Send my free mock-up request →</button>
             </form>
           </div>
@@ -141,6 +153,7 @@
             <div class="crop-frame card mt-3">
               <p class="mono-label text-cyan">Prefer email?</p>
               <p class="text-zinc-400 mt-1">Send a photo of your wall or floor straight to our inbox and we'll come back with ideas and a rough price — no form required.</p>
+              <a class="btn-print btn-cyan mt-2" href="mailto:info@machinecanvas-wallandfloorprinting.com?subject=Free%20mock-up%20request&amp;body=Hi%20Machine%20Canvas%2C%0A%0AI%27ve%20attached%20a%20photo%20of%20my%20wall%2Ffloor.%0A%0AName%3A%0APhone%3A%0APostcode%3A%0AWhat%20I%27d%20like%20printed%3A%0A">Email us a photo →</a>
             </div>
           </div>
         </div>
@@ -214,6 +227,43 @@
       form.addEventListener('formdata', ({formData}) => {
         if (overnight.checked && !overnight.disabled) {
           formData.set('message', 'Out-of-hours installation requested.\\n' + formData.get('message'));
+        }
+      });
+
+      // Shrink large photos so the whole request stays under Netlify's 8 MB limit.
+      const MAX_SIDE = 2400, MAX_BYTES = 1500000;
+      async function shrink(file) {
+        if (!file || !file.size || !file.type.startsWith('image/') || file.size <= MAX_BYTES) return file;
+        try {
+          const bmp = await createImageBitmap(file);
+          const k = Math.min(1, MAX_SIDE / Math.max(bmp.width, bmp.height));
+          const c = document.createElement('canvas');
+          c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+          c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+          const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.85));
+          if (!blob) return file;
+          return new File([blob], file.name.replace(/\.[^.]+$/, '') + '.jpg', {type: 'image/jpeg'});
+        } catch (e) { return file; }
+      }
+      const btn = form.querySelector('button[type=submit]');
+      form.addEventListener('submit', async (e) => {
+        if (!window.fetch || !window.FormData) return; // native submit fallback
+        e.preventDefault();
+        const label = btn.textContent;
+        btn.disabled = true; btn.textContent = 'Sending…';
+        try {
+          const fd = new FormData(form);
+          for (const key of ['wall_photo', 'artwork']) {
+            const f = fd.get(key);
+            if (f && f.size) { const g = await shrink(f); fd.set(key, g, g.name); }
+            else fd.delete(key);
+          }
+          const res = await fetch('/', {method: 'POST', body: fd});
+          if (!res.ok) throw new Error(res.status);
+          location.href = '/thanks';
+        } catch (err) {
+          btn.disabled = false; btn.textContent = label;
+          alert('Sorry, that didn\'t send. Please try again, or email us at info@machinecanvas-wallandfloorprinting.com');
         }
       });
     })();
