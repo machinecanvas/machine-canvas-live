@@ -16,7 +16,10 @@ export function ownerMessage(b: Booking, artworkUrl?: string | null, town?: stri
       "x" +
       Number(b.height_cm) +
       "cm" +
-      (b.size_label?.includes("Protective lacquer") ? " + lacquer" : ""),
+      (b.size_label?.includes("Protective lacquer") ? " + lacquer" : "") +
+      (b.size_label?.includes("Exterior weatherproofing") ? " + weatherproof" : "") +
+      (b.size_label?.includes("Express turnaround") ? " + EXPRESS" : "") +
+      (b.size_label?.includes("Full design service") ? " + design" : ""),
     [town, b.install_address.split("\n").at(-1)].filter(Boolean).join(" "),
     formatGBP(b.amount_pence),
     artworkUrl ? "Artwork (link works 7 days):\n" + artworkUrl : "See email for address and files.",

@@ -21,6 +21,21 @@ export const SLOTS: Record<Slot, { label: string; start: string; end: string }> 
   evening: { label: "Afternoon", start: "13:00", end: "18:00" },
 };
 
+// Exterior weatherproofing: 2 coats of lacquer plus labour, with a 100% margin, per m².
+// Lacquer £71.99/L covering 10 m²; labour £25/h at about 10 minutes per m² (masking, spraying, drying between coats).
+const WP = { coats: 2, litrePence: 7199, m2PerLitre: 10, labourPencePerHour: 2500, minutesPerM2: 10, markup: 2 };
+export const WEATHERPROOF_PENCE_PER_M2 = Math.round(
+  (WP.coats * (WP.litrePence / WP.m2PerLitre) + (WP.labourPencePerHour * WP.minutesPerM2) / 60) * WP.markup,
+);
+
+// Optional extras, added after any new-customer discount. perM2 extras scale with the printed area.
+export const EXTRAS = [
+  { id: "weatherproof", label: "Exterior weatherproofing", pence: WEATHERPROOF_PENCE_PER_M2, perM2: true, note: "Two coats of protective lacquer for outdoor walls and floors." },
+  { id: "express", label: "Express turnaround", pence: 15000, perM2: false, note: "Priority artwork prep and scheduling." },
+  { id: "design", label: "Full design service", pence: 10000, perM2: false, note: "We design or adapt the artwork with you before printing." },
+] as const;
+export type ExtraId = (typeof EXTRAS)[number]["id"];
+
 export const BOOKING = {
   TIMEZONE: "Europe/London",
   NOTICE_DAYS: 2, // dates within this many days from today cannot be booked

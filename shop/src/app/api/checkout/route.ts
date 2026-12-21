@@ -28,6 +28,7 @@ const Item = z.discriminatedUnion("kind", [
 const Body = z.object({
   item: Item,
   lacquer: z.boolean(),
+  extras: z.array(z.enum(["weatherproof", "express", "design"])).max(3).default([]),
   expectedStandard: z.number().int().positive(),
   expectedFirst: z.number().int().positive().nullable(),
   date: z.string().regex(DATE_RE),

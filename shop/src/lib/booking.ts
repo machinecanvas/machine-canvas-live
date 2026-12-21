@@ -1,3 +1,5 @@
+import type { ExtraId } from "@/config";
+import { extrasFor } from "./installation";
 import "server-only";
 import { sendOwnerSms } from "./sms";
 import { placementText } from "./placement";
@@ -21,6 +23,7 @@ export class BookingError extends Error {}
 
 export type CheckoutInput = {
   lacquer: boolean;
+  extras?: ExtraId[];
   expectedStandard: number;
   expectedFirst: number | null;
   item:
@@ -151,7 +154,8 @@ export async function startCheckout(input: CheckoutInput): Promise<string> {
   const setup = await setupFor(postcode).catch(() => {
     throw new BookingError("We couldn’t verify the installation postcode. Check it and try again.");
   });
-  const totals = installationPrice(item.price, setup, input.lacquer);
+  const extras = extrasFor(input.extras, item.price.areaM2);
+  const totals = installationPrice(item.price, setup, input.lacquer, input.extras);
   if (input.expectedStandard !== totals.standard.pricePence || input.expectedFirst !== (totals.first?.pricePence ?? null)) {
     throw new BookingError("Your quote has changed. Please review the refreshed total before continuing.");
   }
@@ -178,7 +182,7 @@ export async function startCheckout(input: CheckoutInput): Promise<string> {
 
   const { data: bookingId, error } = await db.rpc("create_hold", {
     p_product_id: item.productId,
-    p_size_label: input.lacquer ? [item.sizeLabel, "Protective lacquer"].filter(Boolean).join(" · ") : item.sizeLabel,
+    p_size_label: [item.sizeLabel, input.lacquer ? "Protective lacquer" : "", ...extras.map((x) => x.label)].filter(Boolean).join(" · ") || item.sizeLabel,
     p_custom_upload_path: item.uploadPath,
     p_width_cm: item.widthCm,
     p_height_cm: item.heightCm,
@@ -213,8 +217,8 @@ export async function startCheckout(input: CheckoutInput): Promise<string> {
         currency: "gbp",
         customer_email: input.customer.email,
         client_reference_id: bookingId,
-        metadata: { booking_id: bookingId, lacquer: input.lacquer ? "yes" : "no" },
-        payment_intent_data: { metadata: { booking_id: bookingId, lacquer: input.lacquer ? "yes" : "no" } },
+        metadata: { booking_id: bookingId, lacquer: input.lacquer ? "yes" : "no", extras: extras.map((x) => x.id).join(",") || "none" },
+        payment_intent_data: { metadata: { booking_id: bookingId, lacquer: input.lacquer ? "yes" : "no", extras: extras.map((x) => x.id).join(",") || "none" } },
         line_items: [
           {
             quantity: 1,
@@ -228,6 +232,7 @@ export async function startCheckout(input: CheckoutInput): Promise<string> {
                   `${item.sizeLabel ? `${item.sizeLabel}, ` : ""}${size}. Installation ${when}. We’ll confirm the start time after booking.`,
                   discountPence ? `New customer price applied (normally ${formatGBP(fullPence)}).` : "",
                   input.lacquer ? `Protective lacquer included (${formatGBP(totals.coat)}).` : "Without lacquer.",
+                  ...extras.map((x) => `${x.label} included (${formatGBP(x.amount)}).`),
                 ]
                   .filter(Boolean)
                   .join(" "),

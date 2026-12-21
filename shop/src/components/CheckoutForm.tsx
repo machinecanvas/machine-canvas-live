@@ -1,9 +1,9 @@
 "use client";
 
-import { installationPrice } from "@/lib/installation";
+import { extrasFor, installationPrice } from "@/lib/installation";
 import { useSetup } from "./useSetup";
 import { useState } from "react";
-import { BOOKING, BUSINESS } from "@/config";
+import { BOOKING, BUSINESS, EXTRAS, type ExtraId } from "@/config";
 import { api } from "@/lib/paths";
 import { formatGBP, formatM2, type Quote } from "@/lib/pricing";
 import { BookingCalendar, type SlotChoice } from "@/components/BookingCalendar";
@@ -48,8 +48,9 @@ export function CheckoutForm({
 
   const [postcode, setPostcode] = useState("");
   const [lacquer, setLacquer] = useState(false);
+  const [extras, setExtras] = useState<ExtraId[]>([]);
   const { setup, message, failed, retry } = useSetup(postcode);
-  const totals = price && setup ? installationPrice(price, setup, lacquer) : null;
+  const totals = price && setup ? installationPrice(price, setup, lacquer, extras) : null;
 
   const sizeText =
     sizeSummary ??
@@ -74,6 +75,7 @@ export function CheckoutForm({
         body: JSON.stringify({
           item,
           lacquer,
+          extras,
           expectedStandard: totals.standard.pricePence,
           expectedFirst: totals.first?.pricePence ?? null,
           date: choice.date,
@@ -157,6 +159,27 @@ export function CheckoutForm({
                     </span>
                     <span className="font-semibold text-cyan">+{formatGBP(totals.coat)}</span>
                   </label>
+                  {extrasFor(EXTRAS.map((e) => e.id), price.areaM2).map((x) => (
+                    <label
+                      key={x.id}
+                      className="flex cursor-pointer items-start gap-3 rounded-[14px] border border-zinc-700 p-4 has-checked:border-cyan"
+                    >
+                      <input
+                        type="checkbox"
+                        className="mt-1 h-5 w-5 shrink-0 accent-cyan"
+                        checked={extras.includes(x.id)}
+                        onChange={(e) => setExtras((cur) => (e.target.checked ? [...cur, x.id] : cur.filter((id) => id !== x.id)))}
+                      />
+                      <span className="grow">
+                        <span className="block font-semibold">{x.label}</span>
+                        <span className="text-sm text-zinc-400">
+                          {x.note}
+                          {x.perM2 ? ` ${formatGBP(x.pence)}/m².` : ""}
+                        </span>
+                      </span>
+                      <span className="font-semibold text-cyan">+{formatGBP(x.amount)}</span>
+                    </label>
+                  ))}
                   <div className="rounded-[18px] border border-zinc-800 bg-zinc-900/60 p-5" aria-live="polite">
                     <dl className="space-y-3 text-sm tabular-nums">
                       <div className="flex justify-between gap-3">
@@ -175,6 +198,12 @@ export function CheckoutForm({
                           <dd>{formatGBP(totals.coat)}</dd>
                         </div>
                       )}
+                      {extrasFor(extras, price.areaM2).map((x) => (
+                        <div key={x.id} className="flex justify-between gap-3">
+                          <dt>{x.label}</dt>
+                          <dd>{formatGBP(x.amount)}</dd>
+                        </div>
+                      ))}
                       <div className="flex items-baseline justify-between gap-3 border-t border-zinc-700 pt-4 font-bold">
                         <dt>Standard total</dt>
                         <dd className="text-2xl">{formatGBP(totals.standard.pricePence)}</dd>

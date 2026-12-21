@@ -1,4 +1,5 @@
 import type { Quote } from "./pricing";
+import { EXTRAS, type ExtraId } from "@/config";
 
 export function normalisePostcode(value: string) {
   const compact = value.trim().toUpperCase().replace(/ +/g, "");
@@ -14,14 +15,24 @@ export type Setup = {
   town?: string; // shown next to the postcode
 };
 
-export function installationPrice(price: Quote, setup: Setup, lacquer: boolean) {
+/** Chosen extras with their price for this print area. */
+export function extrasFor(ids: readonly ExtraId[] = [], areaM2 = 0) {
+  return EXTRAS.filter((x) => ids.includes(x.id)).map((x) => ({
+    ...x,
+    amount: x.perM2 ? Math.round(x.pence * areaM2) : x.pence,
+  }));
+}
+
+export function installationPrice(price: Quote, setup: Setup, lacquer: boolean, extras: readonly ExtraId[] = []) {
   const coat = Math.round(setup.lacquerRate * (setup.perM2 ? price.areaM2 : 1));
+  const extrasPence = extrasFor(extras, price.areaM2).reduce((sum, x) => sum + x.amount, 0);
   function total(areaPence: number, setupPence: number) {
     const lacquerPence = lacquer ? coat : 0;
-    return { areaPence, setupPence, lacquerPence, pricePence: areaPence + setupPence + lacquerPence };
+    return { areaPence, setupPence, lacquerPence, extrasPence, pricePence: areaPence + setupPence + lacquerPence + extrasPence };
   }
   return {
     coat,
+    extrasPence,
     standard: total(price.standard.areaPence, setup.standard),
     first: price.newCustomer && setup.first !== null ? total(price.newCustomer.areaPence, setup.first) : null,
   };
