@@ -27,6 +27,8 @@ Key files: `src/config.ts` (prices, slot times, notice period, limits), `src/lib
 ## How bookings stay safe
 
 - **No double-booking.** A unique index on `(date, slot)` for `held`/`paid` bookings means the database itself rejects a second booking for the same slot.
+- **Full-day jobs.** Prints that won't fit one slot (over 15 m²: `DURATION` in `src/config.ts`, 5 m² an hour plus 2 hours' set-up) reserve the whole day, 07:00–18:00, and are only offered on days with both slots free. They are stored against the morning slot and recognised by their print size, so no extra database column is needed. After saving a hold, checkout looks for an overlap between a full day and the other half and releases the hold if there is one.
+- **Night jobs.** 19:00–05:00, same price as daytime, any size. A night also keeps the afternoon before and the morning after free, so it isn't offered before a blocked morning, bank holiday or busy morning.
 - **Prices are never trusted from the browser.** The server looks up the product price, or recalculates the custom price, and checks the slot again before creating the Stripe session.
 - **10-minute holds.** Continuing to payment creates a `held` booking. Stripe sessions must last at least 30 minutes, so when a hold lapses the app expires the Stripe session first, which stops it being paid, and then frees the slot. This runs every minute (cron), when someone else tries the same slot, and on Stripe's `checkout.session.expired` webhook.
 - **Late payments.** If a payment somehow completes after its slot was rebooked, the customer is refunded automatically and both of you get an email.
@@ -150,6 +152,7 @@ Then switch to live keys, create a live-mode webhook endpoint, and repeat one re
 ## Room preview and booking alerts
 
 - Apply supabase/migrations/0005_room_preview.sql to existing shops before deployment. Fresh installs include these fields in setup.sql.
+- Apply supabase/migrations/0006_night_slot.sql to existing shops before deploying night slots; without it, night bookings are refused by the database.
 - Set TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, TWILIO_FROM_NUMBER and OWNER_SMS_TO in the shop server environment. Use an SMS-enabled sender and international phone numbers. Check the existing OWNER_EMAIL, Resend, Stripe webhook, private storage and Google Routes settings.
 - Test /shop/custom with a four-corner wall and floor, then test a booking using Stripe test mode and designated test notification recipients. The private artwork upload is untouched. The separate JPEG proof contains the room and placement. No AI provider receives either image.
 - Morning runs 07:00–12:00 and afternoon 13:00–18:00 UK time. Afternoon retains the database key evening for compatibility with blockouts. Review any existing future appointments before switching times. Existing calendar entries are not moved automatically.

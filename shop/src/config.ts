@@ -2,7 +2,7 @@
 // availability lives here so it can be changed in one place.
 
 export type Category = "wall" | "floor" | "buddha";
-export type Slot = "morning" | "evening";
+export type Slot = "morning" | "evening" | "night";
 
 export const CATEGORIES: Category[] = ["wall", "floor", "buddha"];
 
@@ -22,6 +22,14 @@ export const PRICING = {
 export const SLOTS: Record<Slot, { label: string; start: string; end: string }> = {
   morning: { label: "Morning", start: "07:00", end: "12:00" },
   evening: { label: "Afternoon", start: "13:00", end: "18:00" },
+  night: { label: "Night", start: "19:00", end: "05:00" }, // ends the next morning; one whole shift for a print of any size, same price as daytime
+};
+
+// How long a job takes. A print that can't be set up, printed and packed down
+// within one slot reserves the whole day (07:00–18:00): over 15 m² at these values.
+export const DURATION = {
+  PRINT_M2_PER_HOUR: 5, // printer speed
+  SETUP_HOURS: 2, // set-up and pack-down allowed per job
 };
 
 // Exterior weatherproofing: 2 coats of lacquer plus labour, with a 100% margin, per m².

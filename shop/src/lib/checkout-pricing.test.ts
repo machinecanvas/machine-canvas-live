@@ -2,7 +2,7 @@ import { beforeEach, it, expect, vi } from "vitest";
 import { startCheckout, type CheckoutInput } from "./booking";
 
 const mock = vi.hoisted(() => ({
-  setup: vi.fn(), hold: vi.fn(), stripe: vi.fn(), returning: false,
+  setup: vi.fn(), hold: vi.fn(), stripe: vi.fn(), returning: false, sameDay: [] as unknown[], updates: [] as unknown[], available: vi.fn(),
 }));
 vi.mock("server-only", () => ({}));
 vi.mock("@/config", async (orig) => ({
@@ -12,8 +12,8 @@ vi.mock("@/config", async (orig) => ({
 }));
 
 vi.mock("./setup", () => ({ setupFor: mock.setup }));
-vi.mock("./availability", () => ({ isSlotAvailable: async () => true }));
-vi.mock("./dates", () => ({ isBookableDate: () => true, formatLongDate: () => "Friday", slotLabel: () => "AM" }));
+vi.mock("./availability", () => ({ isSlotAvailable: mock.available }));
+vi.mock("./dates", () => ({ addDays: (d: string, n: number) => new Date(Date.parse(d) + n * 86400000).toISOString().slice(0, 10), isBookableDate: () => true, formatLongDate: () => "Friday", slotLabel: (_: string, fullDay?: boolean) => fullDay ? "Full day" : "AM" }));
 vi.mock("./env", () => ({ shopUrl: (s: string) => "https://example.org/shop" + s }));
 vi.mock("./uploads", () => ({ inspectUpload: async () => ({pxW:750,pxH:1000,mime:"image/jpeg"}), uploadDpi: () => ({verdict: "ok"}) }));
 vi.mock("./gcal", () => ({}));
@@ -23,7 +23,7 @@ vi.mock("./supabase/admin", () => ({
   supabaseAdmin: () => ({
     from: () => {
       const q = {
-        single: () => ({data:{id:"test-id"}}), select: () => q, eq: () => q, update: () => q, lt: () => q, limit: () => ({data: []}),
+        single: () => ({data:{id:"test-id"}}), select: () => q, eq: () => q, update: (v: unknown) => { mock.updates.push(v); return q; }, in: () => q, neq: () => ({data: mock.sameDay}), lt: () => q, gte: () => q, lte: () => q, limit: () => ({data: []}),
         maybeSingle: () => ({ data: {id:"a",title:"Coast",category:"wall",size_options:[{label:"Large",width_cm:150,height_cm:200}]}}),
       };
       return q;
@@ -41,6 +41,9 @@ const order: CheckoutInput = {
 beforeEach(() => {
   vi.clearAllMocks();
   mock.returning = false;
+  mock.sameDay = [];
+  mock.updates = [];
+  mock.available.mockResolvedValue(true);
   mock.setup.mockResolvedValue({standard:23400,first:18700,lacquerRate:1440,perM2:true});
   mock.hold.mockResolvedValue({data:"test-id"});
   mock.stripe.mockResolvedValue({id:"cs_test",url:"https://example.org/test"});
@@ -101,6 +104,40 @@ it("takes an 8 m × 4 m wall through to payment", async () => {
   await startCheckout({...order, item:{kind:"custom",category:"wall",uploadPath:"test",widthCm:800,heightCm:400,acceptLowRes:true},
     lacquer:false, expectedStandard:pence, expectedFirst:32 * 5000 + 18700});
   expect(mock.stripe.mock.calls[0][0].line_items[0].price_data.unit_amount).toBe(pence);
+});
+
+const bigWall: CheckoutInput = {...order, item:{kind:"custom",category:"wall",uploadPath:"test",widthCm:800,heightCm:400,acceptLowRes:true},
+  slot:"evening", lacquer:false, expectedStandard:32 * 9700 + 23400, expectedFirst:32 * 5000 + 18700};
+
+it("books a big print for the full day", async () => {
+  await startCheckout(bigWall);
+  expect(mock.available).toHaveBeenCalledWith("2030-01-01", "morning", false, true);
+  expect(mock.hold).toHaveBeenCalledWith(expect.objectContaining({p_slot:"morning"}));
+  expect(mock.stripe.mock.calls[0][0].line_items[0].price_data.product_data.description).toContain("Full day");
+});
+
+it("releases the hold, without payment, if a full day overlaps another booking", async () => {
+  mock.sameDay = [{date:"2030-01-01",slot:"evening",width_cm:100,height_cm:100}];
+  await expect(startCheckout(bigWall)).rejects.toThrow("just been taken");
+  mock.sameDay = [{date:"2030-01-01",slot:"morning",width_cm:800,height_cm:400}];
+  await expect(startCheckout(order)).rejects.toThrow("just been taken");
+  expect(mock.updates).toEqual([{status:"expired"},{status:"expired"}]);
+  expect(mock.stripe).not.toHaveBeenCalled();
+});
+
+it("books a big print for one night, unless the next morning is taken", async () => {
+  await startCheckout({...bigWall, slot:"night"});
+  expect(mock.available).toHaveBeenCalledWith("2030-01-01", "night", false, false);
+  expect(mock.hold).toHaveBeenCalledWith(expect.objectContaining({p_slot:"night"}));
+  mock.sameDay = [{date:"2030-01-02",slot:"morning",width_cm:100,height_cm:100}];
+  await expect(startCheckout({...bigWall, slot:"night"})).rejects.toThrow("just been taken");
+});
+
+it("lets two small jobs share a day", async () => {
+  mock.sameDay = [{date:"2030-01-01",slot:"evening",width_cm:100,height_cm:100}];
+  await startCheckout(order);
+  expect(mock.available).toHaveBeenCalledWith("2030-01-01", "morning", false, false);
+  expect(mock.stripe).toHaveBeenCalled();
 });
 
 it("rejects a quote that leaves out a chosen extra", async () => {

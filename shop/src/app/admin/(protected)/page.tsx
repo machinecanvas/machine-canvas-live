@@ -4,6 +4,7 @@ import Link from "next/link";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { signedDownloadUrl } from "@/lib/uploads";
 import { formatLongDate, slotLabel, todayLocal } from "@/lib/dates";
+import { bookingIsFullDay } from "@/lib/duration";
 import { formatGBP } from "@/lib/pricing";
 import type { Booking } from "@/lib/types";
 import { CancelBookingButton } from "./CancelBookingButton";
@@ -52,7 +53,7 @@ export default async function BookingsPage({ searchParams }: { searchParams: Pro
                   {b.refunded_at ? " · refunded" : ""}
                 </p>
                 <p className="mt-1 font-semibold">
-                  {formatLongDate(b.date)} · {slotLabel(b.slot)}
+                  {formatLongDate(b.date)} · {slotLabel(b.slot, bookingIsFullDay(b))}
                 </p>
                 <p className="text-sm text-zinc-400">
                   {b.products?.title ?? (b.custom_upload_path ? "Custom print" : "Deleted product")} · {b.category} · {b.size_label ? `${b.size_label}, ` : ""}

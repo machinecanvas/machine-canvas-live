@@ -32,7 +32,7 @@ const Body = z.object({
   expectedStandard: z.number().int().positive(),
   expectedFirst: z.number().int().positive().nullable(),
   date: z.string().regex(DATE_RE),
-  slot: z.enum(["morning", "evening"]),
+  slot: z.enum(["morning", "evening", "night"]),
   customer: z.object({
     name: z.string().trim().min(2).max(120),
     email: z.email().max(200),

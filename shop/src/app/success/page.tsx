@@ -3,6 +3,7 @@ import Link from "next/link";
 import { stripe } from "@/lib/stripe";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { formatLongDate, slotLabel } from "@/lib/dates";
+import { bookingIsFullDay } from "@/lib/duration";
 import { formatGBP } from "@/lib/pricing";
 import type { Booking } from "@/lib/types";
 
@@ -39,7 +40,7 @@ export default async function SuccessPage({ searchParams }: { searchParams: Prom
             <dd className="font-mono">{booking.id.slice(0, 8).toUpperCase()}</dd>
             <dt className="mono-label">Install date</dt>
             <dd>
-              {formatLongDate(booking.date)}, {slotLabel(booking.slot)}<p className="mt-1 text-sm text-zinc-300">We’ll contact you to confirm the exact start time.</p>
+              {formatLongDate(booking.date)}, {slotLabel(booking.slot, bookingIsFullDay(booking))}<p className="mt-1 text-sm text-zinc-300">We’ll contact you to confirm the exact start time.</p>
             </dd>
             <dt className="mono-label">Address</dt>
             <dd className="whitespace-pre-line">{booking.install_address}</dd>

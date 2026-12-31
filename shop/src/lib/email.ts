@@ -5,6 +5,7 @@ import { BUSINESS } from "@/config";
 import { env } from "@/lib/env";
 import { formatGBP } from "@/lib/pricing";
 import { formatLongDate, slotLabel, slotWindow } from "@/lib/dates";
+import { bookingIsFullDay } from "@/lib/duration";
 import { buildIcs } from "@/lib/ics";
 import type { Booking } from "@/lib/types";
 
@@ -50,8 +51,9 @@ function describeItem({ booking, itemTitle }: BookingEmailContext): string {
 
 export async function sendBookingEmails(ctx: BookingEmailContext): Promise<void> {
   const { booking } = ctx;
-  const { start, end } = slotWindow(booking.date, booking.slot);
-  const when = `${formatLongDate(booking.date)}, ${slotLabel(booking.slot)}`;
+  const fullDay = bookingIsFullDay(booking);
+  const { start, end } = slotWindow(booking.date, booking.slot, fullDay);
+  const when = `${formatLongDate(booking.date)}, ${slotLabel(booking.slot, fullDay)}`;
   const item = describeItem(ctx);
   const event = {
     uid: `${booking.id}@machinecanvas`,
@@ -66,7 +68,7 @@ export async function sendBookingEmails(ctx: BookingEmailContext): Promise<void>
   const reminder = buildIcs({
     ...event,
     dateOnly: booking.date,
-    summary: `${slotLabel(booking.slot)} · ${event.summary}`,
+    summary: `${slotLabel(booking.slot, fullDay)} · ${event.summary}`,
     description: `We’ll confirm your exact start time after booking.\n${event.description}`,
   });
   const ref = booking.id.slice(0, 8).toUpperCase();
@@ -128,7 +130,7 @@ export async function sendBookingEmails(ctx: BookingEmailContext): Promise<void>
 
 /** Sent when a payment lands after the hold lapsed and the slot was taken. */
 export async function sendConflictEmails(booking: Booking): Promise<void> {
-  const when = `${formatLongDate(booking.date)}, ${slotLabel(booking.slot)}`;
+  const when = `${formatLongDate(booking.date)}, ${slotLabel(booking.slot, bookingIsFullDay(booking))}`;
   const rows: [string, string][] = [
     ["Booking ref", booking.id.slice(0, 8).toUpperCase()],
     ["Requested", esc(when)],
