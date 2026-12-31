@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, type PointerEvent } from "react";
-import { BOOKING, CUSTOM_UPLOAD } from "@/config";
+import { CUSTOM_UPLOAD } from "@/config";
 import { clamp, initialCorners, plane, validPlane, type Point, type Quad } from "@/lib/perspective";
 import { formatGBP, formatM2, quote, validDimensions } from "@/lib/pricing";
 import { type Placement } from "@/lib/placement";
@@ -70,11 +70,9 @@ export function Studio(props: { firstMonth: string; lastMonth: string }) {
           ? "Choose an image size that fits the surface."
           : !validDimensions(aw, ah)
             ? "Prints can be up to 4 m high (any width), and at least 20 cm each way."
-            : price.overMaxArea
-              ? "Over " + BOOKING.MAX_AREA_M2_PER_SLOT + " m²? Contact us for a site survey."
-              : !validPlane(corners)
-                ? "Check the four corners."
-                : "";
+            : !validPlane(corners)
+              ? "Check the four corners."
+              : "";
 
   useEffect(() => {
     if (simple || !canvas.current || !room) return;

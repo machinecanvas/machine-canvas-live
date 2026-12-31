@@ -48,7 +48,6 @@ export const BOOKING = {
   EXPRESS_NOTICE_DAYS: 0, // express turnaround: bookable from tomorrow
   MAX_DAYS_AHEAD: 180,
   HOLD_MINUTES: 10,
-  MAX_AREA_M2_PER_SLOT: 15,
 };
 
 // Slots that can never be booked, by weekday (0 = Sunday … 6 = Saturday).

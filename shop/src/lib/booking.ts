@@ -141,9 +141,6 @@ export async function expireStaleHolds(filter?: { date: string; slot: Slot }): P
 export async function startCheckout(input: CheckoutInput): Promise<string> {
   const item = await resolveItem(input.item);
 
-  if (item.price.overMaxArea) {
-    throw new BookingError(`Jobs over ${BOOKING.MAX_AREA_M2_PER_SLOT} m² need a site survey. Please contact us for a quote.`);
-  }
   const express = (input.extras ?? []).includes("express");
   if (!isBookableDate(input.date, new Date(), express)) {
     throw new BookingError(

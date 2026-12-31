@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { BOOKING, BUSINESS, CUSTOM_UPLOAD, type Category } from "@/config";
+import { CUSTOM_UPLOAD, type Category } from "@/config";
 import { api } from "@/lib/paths";
 import { dpiVerdict, effectiveDpi, formatGBP, formatM2, quote, validDimensions } from "@/lib/pricing";
 import { supabaseBrowser } from "@/lib/supabase/browser";
@@ -92,8 +92,6 @@ export function CustomPrint({ firstMonth, lastMonth }: { firstMonth: string; las
 
   let blockedReason: string | null = null;
   if (!dimsOk) blockedReason = `Enter a width of at least ${CUSTOM_UPLOAD.MIN_CM} cm and a height between ${CUSTOM_UPLOAD.MIN_CM} and ${CUSTOM_UPLOAD.MAX_HEIGHT_CM} cm (4 m).`;
-  else if (price?.overMaxArea)
-    blockedReason = `Areas over ${BOOKING.MAX_AREA_M2_PER_SLOT} m² need a site survey. Please contact us at ${BUSINESS.contactEmail} for a quote.`;
   else if (!upload?.path) blockedReason = uploading ? "Uploading your file…" : "Upload your image to continue.";
   else if (verdict === "block") blockedReason = "Your image resolution is too low for this size. Upload a larger image or reduce the size.";
   else if (verdict === "warn" && !acceptLowRes) blockedReason = "Please confirm you're happy with the lower resolution (above).";
@@ -140,7 +138,7 @@ export function CustomPrint({ firstMonth, lastMonth }: { firstMonth: string; las
           </div>
           {price && (
             <p className="mt-3 font-mono text-xs text-zinc-500">
-              Area {formatM2(price.areaM2)} · max {BOOKING.MAX_AREA_M2_PER_SLOT} m² per booking
+              Area {formatM2(price.areaM2)}
             </p>
           )}
         </section>

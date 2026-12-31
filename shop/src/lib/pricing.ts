@@ -1,4 +1,4 @@
-import { PRICING, CUSTOM_UPLOAD, BOOKING } from "@/config";
+import { PRICING, CUSTOM_UPLOAD } from "@/config";
 
 export type Rate = { setup: number; perM2: number }; // £
 
@@ -12,7 +12,6 @@ export type Quote = {
   areaM2: number;
   standard: RatedPrice & Rate;
   newCustomer: (RatedPrice & Rate) | null; // null when there's no new-customer offer
-  overMaxArea: boolean;
 };
 
 export function areaM2(widthCm: number, heightCm: number): number {
@@ -42,7 +41,6 @@ export function quote(widthCm: number, heightCm: number): Quote {
     areaM2: area,
     standard: rated(area, { setup: PRICING.SETUP, perM2: PRICING.PER_M2 }),
     newCustomer: nc ? rated(area, { setup: nc.SETUP, perM2: nc.PER_M2 }) : null,
-    overMaxArea: area > BOOKING.MAX_AREA_M2_PER_SLOT,
   };
 }
 

@@ -95,6 +95,14 @@ it("adds extras after the discount: weatherproofing per m², design service free
   expect(session.line_items[0].price_data.product_data.description).toContain("Exterior weatherproofing included (£111.39)");
 });
 
+it("takes an 8 m × 4 m wall through to payment", async () => {
+  mock.returning = true;
+  const pence = 32 * 9700 + 23400;
+  await startCheckout({...order, item:{kind:"custom",category:"wall",uploadPath:"test",widthCm:800,heightCm:400,acceptLowRes:true},
+    lacquer:false, expectedStandard:pence, expectedFirst:32 * 5000 + 18700});
+  expect(mock.stripe.mock.calls[0][0].line_items[0].price_data.unit_amount).toBe(pence);
+});
+
 it("rejects a quote that leaves out a chosen extra", async () => {
   await expect(startCheckout({...order, extras:["express"]})).rejects.toThrow(/quote has changed/);
 });
