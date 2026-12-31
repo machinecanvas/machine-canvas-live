@@ -11,9 +11,10 @@ import { supabaseAdmin } from "@/lib/supabase/admin";
 import { stripe } from "@/lib/stripe";
 import { env, shopUrl } from "@/lib/env";
 import { isSlotAvailable } from "@/lib/availability";
-import { formatLongDate, isBookableDate, slotLabel, slotWindow } from "@/lib/dates";
+import { addDays, formatLongDate, isBookableDate, slotLabel, slotWindow } from "@/lib/dates";
 import { formatGBP, quote, validDimensions, type Quote } from "@/lib/pricing";
 import { inspectUpload, signedDownloadUrl, uploadDpi } from "@/lib/uploads";
+import { bookingIsFullDay, isFullDay, occupiedSlots } from "@/lib/duration";
 import { createEvent, deleteEvent } from "@/lib/gcal";
 import { sendBookingEmails, sendConflictEmails } from "@/lib/email";
 import type { Booking, Product } from "@/lib/types";
@@ -113,10 +114,11 @@ async function resolveItem(input: CheckoutInput["item"]): Promise<ResolvedItem> 
  * expired first so a lapsed hold can never be paid for; a session that has
  * already completed is left for the webhook to mark paid.
  */
-export async function expireStaleHolds(filter?: { date: string; slot: Slot }): Promise<number> {
+export async function expireStaleHolds(around?: string): Promise<number> {
   const db = supabaseAdmin();
   let query = db.from("bookings").select("id, stripe_session_id").eq("status", "held").lt("hold_expires_at", new Date().toISOString());
-  if (filter) query = query.eq("date", filter.date).eq("slot", filter.slot);
+  // A night can clash with the day either side, so clear those too.
+  if (around) query = query.gte("date", addDays(around, -1)).lte("date", addDays(around, 1));
   const { data, error } = await query.limit(100);
   if (error) throw error;
 
@@ -135,6 +137,27 @@ export async function expireStaleHolds(filter?: { date: string; slot: Slot }): P
     expired++;
   }
   return expired;
+}
+
+const SLOT_TAKEN = "Sorry, that slot has just been taken. Please choose another.";
+
+/**
+ * True if a new hold clashes with another booking through a full day or a
+ * night. The database's unique index covers two bookings in the same slot; this
+ * covers the other slots those jobs use up. It runs after the hold is saved, so
+ * of two simultaneous checkouts at least one sees the other.
+ */
+async function overlapsAnother(bookingId: string, date: string, slot: Slot, fullDay: boolean): Promise<boolean> {
+  const { data, error } = await supabaseAdmin()
+    .from("bookings")
+    .select("date, slot, width_cm, height_cm")
+    .gte("date", addDays(date, -1))
+    .lte("date", addDays(date, 1))
+    .in("status", ["held", "paid"])
+    .neq("id", bookingId);
+  if (error) throw error;
+  const mine = occupiedSlots(date, slot, fullDay);
+  return data.some((b) => occupiedSlots(b.date, b.slot as Slot, bookingIsFullDay(b)).some((s) => mine.includes(s)));
 }
 
 /** Validate, hold the slot for 10 minutes and create a Stripe Checkout session. Returns its URL. */
@@ -164,9 +187,12 @@ export async function startCheckout(input: CheckoutInput): Promise<string> {
     throw new BookingError("Your quote has changed. Please review the refreshed total before continuing.");
   }
 
-  await expireStaleHolds({ date: input.date, slot: input.slot });
-  if (!(await isSlotAvailable(input.date, input.slot, express))) {
-    throw new BookingError("Sorry, that slot has just been taken. Please choose another.");
+  // A full-day job is stored against the morning slot; its size marks it as taking both.
+  const fullDay = input.slot !== "night" && isFullDay(item.price.areaM2);
+  const slot: Slot = fullDay ? "morning" : input.slot;
+  await expireStaleHolds(input.date);
+  if (!(await isSlotAvailable(input.date, slot, express, fullDay))) {
+    throw new BookingError(fullDay ? "Sorry, that day is no longer free. Please choose another." : SLOT_TAKEN);
   }
 
   const db = supabaseAdmin();
@@ -192,7 +218,7 @@ export async function startCheckout(input: CheckoutInput): Promise<string> {
     p_height_cm: item.heightCm,
     p_category: item.category,
     p_date: input.date,
-    p_slot: input.slot,
+    p_slot: slot,
     p_customer_name: input.customer.name,
     p_customer_email: input.customer.email,
     p_customer_phone: input.customer.phone,
@@ -202,14 +228,15 @@ export async function startCheckout(input: CheckoutInput): Promise<string> {
     p_hold_minutes: BOOKING.HOLD_MINUTES,
   });
   if (error) {
-    if (error.message.includes("slot_taken")) throw new BookingError("Sorry, that slot has just been taken. Please choose another.");
+    if (error.message.includes("slot_taken")) throw new BookingError(SLOT_TAKEN);
     if (error.message.includes("blocked")) throw new BookingError("That date isn't available. Please choose another.");
     throw error;
   }
 
   const size = `${item.widthCm} × ${item.heightCm} cm`;
-  const when = `${formatLongDate(input.date)}, ${slotLabel(input.slot)}`;
+  const when = `${formatLongDate(input.date)}, ${slotLabel(slot, fullDay)}`;
   try {
+    if (await overlapsAnother(bookingId, input.date, slot, fullDay)) throw new BookingError(SLOT_TAKEN);
     if (input.item.kind === "custom" && input.item.placement) {
       const { error: placementError } = await db.from("bookings").update({ placement: input.item.placement })
         .eq("id", bookingId).eq("status", "held").select("id").single();
@@ -332,7 +359,7 @@ export async function fulfilSession(session: Stripe.Checkout.Session): Promise<v
 
   const notifyCalendar = async () => {
     if (booking.calendar_event_id) return;
-    const { start, end } = slotWindow(booking.date, booking.slot);
+    const { start, end } = slotWindow(booking.date, booking.slot, bookingIsFullDay(booking));
     const lines = [
       `${title}: ${booking.category} print, ${booking.size_label ? `${booking.size_label}, ` : ""}${Number(booking.width_cm)} × ${Number(booking.height_cm)} cm`,
       booking.placement ? placementText(booking.placement, booking.category) : "",

@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useRef, useId } from "react";
 import { SLOTS, type Slot } from "@/config";
-import { formatLongDate } from "@/lib/dates";
+import { formatLongDate, slotLabel } from "@/lib/dates";
 import { api } from "@/lib/paths";
 import type { DayAvailability } from "@/lib/types";
 
@@ -20,7 +20,15 @@ function shiftMonth(month: string, delta: number) {
   return d.toISOString().slice(0, 7);
 }
 
-export type SlotChoice = { date: string; slot: Slot } | null;
+/** What can be picked on a day: big prints swap morning and afternoon for the full day. */
+function choices(d: DayAvailability, fullDay: boolean): { slot: Slot; whole: boolean; available: boolean }[] {
+  const single = (slot: Slot) => ({ slot, whole: false, available: d.slots[slot] === "available" });
+  return fullDay
+    ? [{ slot: "morning", whole: true, available: d.fullDay === "available" }, single("night")]
+    : (Object.keys(SLOTS) as Slot[]).map(single);
+}
+
+export type SlotChoice = { date: string; slot: Slot; fullDay: boolean } | null;
 
 type Props = {
   firstMonth: string;
@@ -29,6 +37,7 @@ type Props = {
   onChange: (v: SlotChoice) => void;
   refreshKey?: number;
   express?: boolean;
+  fullDay?: boolean; // the print is too big for one slot, so daytime means a wholly free day
 };
 
 export function BookingCalendar(props: Props) {
@@ -61,7 +70,7 @@ export function BookingCalendar(props: Props) {
           <path d="M7 2v6m10-6v6M3 11h18M7 15h3m4 0h3" />
         </svg>
         <span className="grow font-semibold">
-          {value ? formatLongDate(value.date) + " · " + SLOTS[value.slot].label : "Choose a date"}
+          {value ? formatLongDate(value.date) + " · " + slotLabel(value.slot, value.fullDay) : "Choose a date"}
         </span>
         <span className="text-sm text-cyan">{value ? "Change" : "Open calendar"}</span>
       </button>
@@ -100,7 +109,7 @@ export function BookingCalendar(props: Props) {
   );
 }
 
-function MonthGrid({ firstMonth, lastMonth, value, onChange, refreshKey = 0, express = false }: Props) {
+function MonthGrid({ firstMonth, lastMonth, value, onChange, refreshKey = 0, express = false, fullDay = false }: Props) {
   const [month, setMonth] = useState(value?.date.slice(0, 7) ?? firstMonth);
   const [days, setDays] = useState<DayAvailability[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -163,7 +172,7 @@ function MonthGrid({ firstMonth, lastMonth, value, onChange, refreshKey = 0, exp
               <div key={`s${i}`} className="aspect-square animate-pulse rounded-[10px] bg-zinc-900" />
             ))
           : days?.map((d) => {
-              const open = Object.values(d.slots).filter((s) => s === "available").length;
+              const open = choices(d, fullDay).filter((c) => c.available).length;
               const locked = !!d.expressOnly && !express && open > 0;
               const free = locked ? 0 : open;
               const active = selectedDate === d.date;
@@ -201,20 +210,19 @@ function MonthGrid({ firstMonth, lastMonth, value, onChange, refreshKey = 0, exp
             })}
       </div>
 
-      {days?.some((d) => d.expressOnly && Object.values(d.slots).includes("available")) && (
+      {days?.some((d) => d.expressOnly && choices(d, fullDay).some((c) => c.available)) && (
         <p className="mt-3 text-center text-xs text-zinc-300">
           ⚡ {express ? "Express dates unlocked." : "Express only. Tick Express turnaround to book these sooner dates."}
         </p>
       )}
       {error && <p className="mt-4 text-sm text-magenta">{error}</p>}
 
-      {!selectedDay && !error && <p className="mt-3 text-center text-sm text-zinc-300">Select a day to see available slots.</p>}
+      {!selectedDay && !error && <p className="mt-3 text-center text-sm text-zinc-300">{fullDay ? "Select a day to book the full day or a night." : "Select a day to see available slots."}</p>}
       {selectedDay && (
         <div className="mt-6">
           <p className="mono-label mb-3">{formatLongDate(selectedDay.date)}</p>
-          <div className="grid grid-cols-2 gap-2">
-            {(Object.keys(SLOTS) as Slot[]).map((slot) => {
-              const available = selectedDay.slots[slot] === "available";
+          <div className={`grid gap-2 ${fullDay ? "grid-cols-2" : "grid-cols-2 sm:grid-cols-3"}`}>
+            {choices(selectedDay, fullDay).map(({ slot, whole, available }) => {
               const chosen = value?.date === selectedDay.date && value.slot === slot;
               return (
                 <button
@@ -222,7 +230,7 @@ function MonthGrid({ firstMonth, lastMonth, value, onChange, refreshKey = 0, exp
                   type="button"
                   aria-pressed={chosen}
                   disabled={!available}
-                  onClick={() => onChange({ date: selectedDay.date, slot })}
+                  onClick={() => onChange({ date: selectedDay.date, slot, fullDay: whole })}
                   className={`rounded-[14px] border p-3 text-center transition ${
                     chosen
                       ? "border-cyan bg-cyan text-ink"
@@ -231,8 +239,9 @@ function MonthGrid({ firstMonth, lastMonth, value, onChange, refreshKey = 0, exp
                         : "border-zinc-900 text-zinc-700"
                   }`}
                 >
-                  <span className="block font-semibold">{SLOTS[slot].label}</span>
-                  <span className="block text-xs opacity-80">{SLOTS[slot].start}–{SLOTS[slot].end}</span>
+                  <span className="block font-semibold">{whole ? "Full day" : SLOTS[slot].label}</span>
+                  <span className="block text-xs opacity-80">{SLOTS[slot].start}–{SLOTS[whole ? "evening" : slot].end}</span>
+                  {slot === "night" && <span className="block text-xs opacity-80">ends next morning</span>}
                   {!available && <span className="text-xs text-zinc-400">Unavailable</span>}
                 </button>
               );
@@ -242,11 +251,11 @@ function MonthGrid({ firstMonth, lastMonth, value, onChange, refreshKey = 0, exp
         </div>
       )}
       <p className="mt-4 rounded-[14px] border border-zinc-800 p-3 text-sm text-zinc-300">
-        Commercial or trade customer?{" "}
+        Need your premises open during the day? Book a Night slot, or{" "}
         <a className="text-cyan underline" href="/contact?project=commercial&hours=overnight">
-          Request an evening or overnight installation
-        </a>{" "}
-        so your premises stay open during trading hours.
+          ask us about other out-of-hours times
+        </a>
+        .
       </p>
     </div>
   );

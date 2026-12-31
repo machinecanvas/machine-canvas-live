@@ -2,13 +2,16 @@ import "server-only";
 import { supabaseAdmin } from "./supabase/admin";
 import { formatLongDate, slotLabel } from "./dates";
 import { SLOTS } from "@/config";
+import { bookingIsFullDay } from "./duration";
 import { formatGBP } from "./pricing";
 import { signedDownloadUrl } from "./uploads";
 import { townFor } from "./setup";
 import type { Booking } from "./types";
 
 export function ownerMessage(b: Booking, artworkUrl?: string | null, town?: string) {
-  const slot = b.slot in SLOTS ? SLOTS[b.slot as keyof typeof SLOTS] : null;
+  const slot = bookingIsFullDay(b)
+    ? { label: slotLabel("morning", true), start: SLOTS.morning.start, end: SLOTS.evening.end }
+    : b.slot in SLOTS ? SLOTS[b.slot as keyof typeof SLOTS] : null;
   const extras = [
     b.size_label?.includes("Protective lacquer") && "lacquer",
     b.size_label?.includes("Exterior weatherproofing") && "weatherproofing",

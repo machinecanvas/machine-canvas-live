@@ -2,9 +2,10 @@
 
 import { extrasFor, installationPrice } from "@/lib/installation";
 import { isExpressOnlyDate } from "@/lib/dates";
+import { formatHours, isFullDay, isMultiVisit, printHours } from "@/lib/duration";
 import { useSetup } from "./useSetup";
 import { useState } from "react";
-import { BOOKING, BUSINESS, EXTRAS, type ExtraId } from "@/config";
+import { BOOKING, BUSINESS, EXTRAS, SLOTS, type ExtraId } from "@/config";
 import { api } from "@/lib/paths";
 import { formatGBP, formatM2, type Quote } from "@/lib/pricing";
 import { BookingCalendar, type SlotChoice } from "@/components/BookingCalendar";
@@ -53,6 +54,10 @@ export function CheckoutForm({
   const express = extras.includes("express");
   // Unticking Express drops a date that only Express can book.
   if (choice && !express && isExpressOnlyDate(choice.date)) setChoice(null);
+  // Big prints take the whole day. Changing to a size that needs a different
+  // length of booking drops the date already picked.
+  const fullDay = !!price && isFullDay(price.areaM2);
+  if (choice && choice.slot !== "night" && choice.fullDay !== fullDay) setChoice(null);
   const { setup, message, failed, retry } = useSetup(postcode);
   const totals = price && setup ? installationPrice(price, setup, lacquer, extras) : null;
 
@@ -250,7 +255,15 @@ export function CheckoutForm({
           Standard bookings start {BOOKING.NOTICE_DAYS + 1} days from today. Need it sooner? Add Express turnaround to unlock
           dates from tomorrow (marked ⚡). Your slot is held for {BOOKING.HOLD_MINUTES} minutes while you pay.
         </p>
-        <BookingCalendar firstMonth={firstMonth} lastMonth={lastMonth} value={choice} onChange={setChoice} refreshKey={refreshKey} express={express} />
+        {fullDay && (
+          <p className="mb-4 rounded-[14px] border border-cyan p-4 text-sm">
+            <strong className="block text-base">This print needs a full day or night</strong>
+            {formatM2(price.areaM2)} takes about {formatHours(printHours(price.areaM2))} hours to print, plus set-up and pack-down, so we
+            reserve the whole day ({SLOTS.morning.start}–{SLOTS.evening.end}) or a night ({SLOTS.night.start}–{SLOTS.night.end}) for you.
+            {isMultiVisit(price.areaM2) && " A print this size can run past one visit. We’ll agree any extra days or nights with you after you book."}
+          </p>
+        )}
+        <BookingCalendar firstMonth={firstMonth} lastMonth={lastMonth} value={choice} onChange={setChoice} refreshKey={refreshKey} express={express} fullDay={fullDay} />
       </section>
 
       <section>

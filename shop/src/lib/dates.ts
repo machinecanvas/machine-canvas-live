@@ -66,8 +66,11 @@ export function localToUtc(date: string, time: string): Date {
   return new Date(naive.getTime() - offset * 60000);
 }
 
-export function slotWindow(date: string, slot: Slot): { start: Date; end: Date } {
-  return { start: localToUtc(date, SLOTS[slot].start), end: localToUtc(date, SLOTS[slot].end) };
+/** Start and end of a booking. A full day runs from the morning start to the afternoon end; a night ends the next morning. */
+export function slotWindow(date: string, slot: Slot, fullDay = false): { start: Date; end: Date } {
+  if (fullDay) return { start: localToUtc(date, SLOTS.morning.start), end: localToUtc(date, SLOTS.evening.end) };
+  const { start, end } = SLOTS[slot];
+  return { start: localToUtc(date, start), end: localToUtc(end < start ? addDays(date, 1) : date, end) };
 }
 
 export function formatLongDate(date: string): string {
@@ -80,6 +83,7 @@ export function formatLongDate(date: string): string {
   }).format(new Date(`${date}T12:00:00Z`));
 }
 
-export function slotLabel(slot: Slot): string {
-  return SLOTS[slot].label;
+export function slotLabel(slot: Slot, fullDay = false): string {
+  if (slot === "night") return `${SLOTS.night.label} (${SLOTS.night.start} to ${SLOTS.night.end} the next morning)`;
+  return fullDay ? "Full day" : SLOTS[slot].label;
 }

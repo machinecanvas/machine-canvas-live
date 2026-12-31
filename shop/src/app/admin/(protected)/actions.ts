@@ -142,7 +142,7 @@ export async function cancelBookingAction(id: string): Promise<{ error?: string 
 
 const Blockout = z.object({
   date: z.string().regex(DATE_RE),
-  slot: z.enum(["all", "morning", "evening"]),
+  slot: z.enum(["all", "morning", "evening", "night"]),
   reason: z.string().max(200),
 });
 
