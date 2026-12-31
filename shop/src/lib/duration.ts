@@ -4,7 +4,6 @@ import { addDays } from "@/lib/dates";
 const hour = (t: string) => Number(t.slice(0, 2)) + Number(t.slice(3)) / 60;
 const HALF_DAY_HOURS = hour(SLOTS.morning.end) - hour(SLOTS.morning.start);
 const FULL_DAY_HOURS = hour(SLOTS.evening.end) - hour(SLOTS.morning.start);
-const NIGHT_HOURS = hour(SLOTS.night.end) + 24 - hour(SLOTS.night.start);
 
 /** Hours of printing at the printer's normal speed. */
 export function printHours(areaM2: number): number {
@@ -18,9 +17,9 @@ export function isFullDay(areaM2: number): boolean {
   return jobHours(areaM2) > HALF_DAY_HOURS;
 }
 
-/** May not fit one full day or night. The first visit is booked online; the rest is agreed with the customer. */
-export function isMultiVisit(areaM2: number): boolean {
-  return jobHours(areaM2) > Math.min(FULL_DAY_HOURS, NIGHT_HOURS);
+/** Too big for one full day. The first day is booked online; the rest is agreed with the customer. A night is always one shift. */
+export function isMultiDay(areaM2: number): boolean {
+  return jobHours(areaM2) > FULL_DAY_HOURS;
 }
 
 type Stored = { slot: string; width_cm: number | string; height_cm: number | string };

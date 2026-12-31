@@ -22,7 +22,7 @@ export const PRICING = {
 export const SLOTS: Record<Slot, { label: string; start: string; end: string }> = {
   morning: { label: "Morning", start: "07:00", end: "12:00" },
   evening: { label: "Afternoon", start: "13:00", end: "18:00" },
-  night: { label: "Night", start: "19:00", end: "05:00" }, // ends the next morning; same price as daytime
+  night: { label: "Night", start: "19:00", end: "05:00" }, // ends the next morning; one whole shift for a print of any size, same price as daytime
 };
 
 // How long a job takes. A print that can't be set up, printed and packed down

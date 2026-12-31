@@ -1,14 +1,14 @@
 import { expect, it } from "vitest";
 import { slotLabel, slotWindow } from "./dates";
-import { bookingIsFullDay, formatHours, isFullDay, isMultiVisit, occupiedSlots, printHours } from "./duration";
+import { bookingIsFullDay, formatHours, isFullDay, isMultiDay, occupiedSlots, printHours } from "./duration";
 
 it("reserves the full day once printing and set-up won't fit one slot", () => {
   expect(isFullDay(15)).toBe(false); // 3 h + 2 h = the 5-hour slot
   expect(isFullDay(15.1)).toBe(true);
   expect(isFullDay(32)).toBe(true);
   expect(bookingIsFullDay({ slot: "morning", width_cm: "800", height_cm: "400" })).toBe(true); // numerics can arrive as strings
-  expect(isMultiVisit(40)).toBe(false);
-  expect(isMultiVisit(41)).toBe(true);
+  expect(isMultiDay(45)).toBe(false);
+  expect(isMultiDay(46)).toBe(true);
 });
 
 it("shows print time to the nearest half hour", () => {

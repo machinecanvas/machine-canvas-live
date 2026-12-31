@@ -2,7 +2,7 @@
 
 import { extrasFor, installationPrice } from "@/lib/installation";
 import { isExpressOnlyDate } from "@/lib/dates";
-import { formatHours, isFullDay, isMultiVisit, printHours } from "@/lib/duration";
+import { formatHours, isFullDay, isMultiDay, printHours } from "@/lib/duration";
 import { useSetup } from "./useSetup";
 import { useState } from "react";
 import { BOOKING, BUSINESS, EXTRAS, SLOTS, type ExtraId } from "@/config";
@@ -260,7 +260,7 @@ export function CheckoutForm({
             <strong className="block text-base">This print needs a full day or night</strong>
             {formatM2(price.areaM2)} takes about {formatHours(printHours(price.areaM2))} hours to print, plus set-up and pack-down, so we
             reserve the whole day ({SLOTS.morning.start}–{SLOTS.evening.end}) or a night ({SLOTS.night.start}–{SLOTS.night.end}) for you.
-            {isMultiVisit(price.areaM2) && " A print this size can run past one visit. We’ll agree any extra days or nights with you after you book."}
+            {isMultiDay(price.areaM2) && " In the daytime, a print this size can run past one day. We’ll agree any extra days with you after you book."}
           </p>
         )}
         <BookingCalendar firstMonth={firstMonth} lastMonth={lastMonth} value={choice} onChange={setChoice} refreshKey={refreshKey} express={express} fullDay={fullDay} />
