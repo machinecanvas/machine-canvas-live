@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { BOOKING, BUSINESS, CUSTOM_UPLOAD } from "@/config";
+import { CUSTOM_UPLOAD } from "@/config";
 import { formatGBP, formatM2, quote, validDimensions } from "@/lib/pricing";
 import type { Product } from "@/lib/types";
 import { CheckoutForm } from "@/components/CheckoutForm";
@@ -36,8 +36,6 @@ export function ProductBooking({ product, firstMonth, lastMonth }: { product: Pr
 
   let blockedReason: string | null = null;
   if (!dimsOk) blockedReason = `Enter a width of at least ${CUSTOM_UPLOAD.MIN_CM} cm and a height between ${CUSTOM_UPLOAD.MIN_CM} and ${CUSTOM_UPLOAD.MAX_HEIGHT_CM} cm (4 m).`;
-  else if (price?.overMaxArea)
-    blockedReason = `Prints over ${BOOKING.MAX_AREA_M2_PER_SLOT} m² need a site visit. Please contact us at ${BUSINESS.contactEmail} for a quote.`;
 
   const options = [
     ...product.size_options.map((s) => ({ key: s.label, label: s.label, w: s.width_cm, h: s.height_cm })),
@@ -102,7 +100,7 @@ export function ProductBooking({ product, firstMonth, lastMonth }: { product: Pr
         )}
         {price && (
           <p className="mt-3 font-mono text-xs text-zinc-500">
-            {w} × {h} cm · area {formatM2(price.areaM2)} · max {BOOKING.MAX_AREA_M2_PER_SLOT} m² per booking
+            {w} × {h} cm · area {formatM2(price.areaM2)}
           </p>
         )}
       </fieldset>

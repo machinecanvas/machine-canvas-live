@@ -17,9 +17,11 @@ describe("quote", () => {
     expect(quote(123, 456).standard.pricePence).toBe(42431);
   });
 
-  it("flags jobs over the per-slot area limit", () => {
-    expect(quote(500, 300).overMaxArea).toBe(false); // exactly 15 m²
-    expect(quote(500, 301).overMaxArea).toBe(true);
+  it("prices large walls with no area limit", () => {
+    // 8 m × 4 m = 32 m² → 32 × £50 + 32 × £8 + £99 = £1,955
+    expect(validDimensions(800, 400)).toBe(true);
+    expect(quote(800, 400).areaM2).toBe(32);
+    expect(quote(800, 400).standard.pricePence).toBe(195500);
   });
 });
 
